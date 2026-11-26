@@ -46,19 +46,19 @@ export const LocatedFundsSection = () => {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
           <figcaption className="absolute bottom-5 left-5 right-5">
             <p className="public-eyebrow text-emerald-100">{p('statusGuide')}</p>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">{p('statusNote')}</p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-white">{p('statusNote')}</p>
           </figcaption>
         </figure>
         <Tabs defaultValue="located" className="public-surface">
         <TabsList
           aria-label={p('statusGuide')}
-          className="grid h-auto auto-rows-fr grid-cols-2 items-stretch gap-0 rounded-none border-b border-white/10 bg-transparent p-0 xl:grid-cols-4"
+          className="grid h-auto auto-rows-fr grid-cols-2 items-stretch gap-0 rounded-none border-b border-border bg-transparent p-0 xl:grid-cols-4"
         >
           {fundStages.map((stage, index) => (
             <TabsTrigger
               key={stage.id}
               value={stage.id}
-              className="h-full min-h-20 min-w-0 flex-col items-start gap-2 whitespace-normal rounded-none border-b border-r border-white/10 px-4 py-4 text-left text-neutral-400 transition-colors data-[state=active]:bg-[#dce7df] data-[state=active]:text-[#1b2b22] sm:px-6"
+              className="h-full min-h-20 min-w-0 flex-col items-start gap-2 whitespace-normal rounded-none border-b border-r border-border px-4 py-4 text-left text-muted-foreground transition-colors data-[state=active]:bg-accent data-[state=active]:text-foreground sm:px-6"
             >
               <span className="text-xs tabular-nums opacity-70">0{index + 1}</span>
               <span className="inline-flex items-center gap-2 text-sm font-medium">
@@ -77,7 +77,7 @@ export const LocatedFundsSection = () => {
             <h3 className="text-lg font-medium leading-relaxed">{p(stage.id)}</h3>
             <div>
               <p className="public-description">{p(stage.description)}</p>
-              <p className="mt-3 text-xs leading-relaxed text-neutral-500">{p('statusNote')}</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{p('statusNote')}</p>
             </div>
           </TabsContent>
         ))}
@@ -106,17 +106,22 @@ export const CaseTypesSection = () => {
       >
         <TabsList
           aria-label={p('cases')}
-          className="flex h-auto flex-col justify-start gap-2 rounded-none bg-transparent p-0"
+          className="flex h-auto flex-col justify-start gap-2 rounded-none bg-transparent p-0 lg:grid lg:auto-rows-fr lg:items-stretch lg:gap-3"
         >
           {caseTypes.map((item, index) => (
             <TabsTrigger
               key={item.id}
               value={item.id}
-              className="group flex min-h-20 w-full justify-start gap-4 whitespace-normal rounded-lg border border-white/10 bg-transparent px-5 py-4 text-left text-neutral-400 transition-colors data-[state=active]:border-[#779685] data-[state=active]:bg-[#142019] data-[state=active]:text-white"
+              className="group flex min-h-20 w-full justify-start gap-4 whitespace-normal rounded-lg border border-border bg-transparent px-5 py-4 text-left text-muted-foreground transition-colors data-[state=active]:border-primary data-[state=active]:bg-accent data-[state=active]:text-foreground"
             >
-              <span className="text-xs tabular-nums text-[#9bb7a7]">0{index + 1}</span>
+              <span className="text-xs tabular-nums text-primary">0{index + 1}</span>
               <item.icon className="h-5 w-5 shrink-0" />
-              <span className="flex-1 text-base">{p(item.id)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base">{p(item.id)}</span>
+                <span className="mt-2 hidden text-sm font-normal leading-relaxed text-muted-foreground lg:block">
+                  {p(item.description)}
+                </span>
+              </span>
               <ArrowUpRight className="h-4 w-4 shrink-0" />
             </TabsTrigger>
           ))}
@@ -139,11 +144,11 @@ export const CaseTypesSection = () => {
               <div>
                 <item.icon className="mb-6 h-8 w-8" strokeWidth={1.4} />
                 <h3 className="text-2xl font-medium tracking-tight">{p(item.id)}</h3>
-                <p className="mt-4 text-base leading-relaxed text-[#384e40]">{p(item.description)}</p>
+                <p className="mt-4 text-base leading-relaxed text-muted-foreground">{p(item.description)}</p>
               </div>
               <div className="border-t border-black/15 pt-5">
                 <p className="text-xs font-semibold uppercase tracking-wider">{p('evidenceLabel')}</p>
-                <p className="mt-2 text-sm leading-relaxed text-[#384e40]">{p('evidenceList')}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p('evidenceList')}</p>
                 <Link to="/contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
                   {p('review')}
                   <ArrowRight className="h-4 w-4" />
@@ -171,18 +176,18 @@ export const CapabilitiesSection = () => {
         title={p('capabilityTitle')}
         description={p('capabilityIntro')}
       />
-      <div className="public-grid grid border-y border-white/10 md:grid-cols-3">
+      <div className="public-grid grid border-y border-border md:grid-cols-3">
         {items.map((item, index) => (
           <article
             key={item.title}
-            className={`py-7 ${index > 0 ? 'border-t border-white/10 md:border-l md:border-t-0 md:pl-7' : ''} ${index < 2 ? 'md:pr-7' : ''}`}
+            className={`py-7 ${index > 0 ? 'border-t border-border md:border-l md:border-t-0 md:pl-7' : ''} ${index < 2 ? 'md:pr-7' : ''}`}
           >
-            <div className="mb-5 flex items-center justify-between text-[#9fbdab]">
+            <div className="mb-5 flex items-center justify-between text-primary">
               <item.icon className="h-6 w-6" strokeWidth={1.4} />
               <span className="text-xs tabular-nums">0{index + 1}</span>
             </div>
             <h3 className="text-xl font-medium tracking-tight">{p(item.title)}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-400">{p(item.description)}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p(item.description)}</p>
           </article>
         ))}
       </div>
@@ -218,14 +223,14 @@ export const PublicFAQ = () => {
   return (
     <Accordion type="single" collapsible defaultValue="faq1" className="w-full">
       {PUBLIC_FAQS.map((item, index) => (
-        <AccordionItem key={item.question} value={item.question} className="border-white/10">
+        <AccordionItem key={item.question} value={item.question} className="border-border">
           <AccordionTrigger className="gap-4 py-5 text-left text-base font-medium hover:no-underline">
             <span className="flex items-start gap-4">
-              <span className="mt-0.5 text-xs tabular-nums text-[#9ebba9]">0{index + 1}</span>
+              <span className="mt-0.5 text-xs tabular-nums text-primary">0{index + 1}</span>
               {p(item.question)}
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-6 pl-8 text-sm leading-relaxed text-neutral-400">
+          <AccordionContent className="pb-6 pl-8 text-sm leading-relaxed text-muted-foreground">
             {p(item.answer)}
           </AccordionContent>
         </AccordionItem>
@@ -247,7 +252,7 @@ export const ClientCareSection = () => {
       />
       <div className="public-grid grid items-start gap-7 lg:grid-cols-[.8fr_1.2fr]">
         <div className="public-surface p-6 sm:p-8">
-          <MessageSquare className="h-7 w-7 text-[#aac9b7]" strokeWidth={1.4} />
+          <MessageSquare className="h-7 w-7 text-primary" strokeWidth={1.4} />
           <p className="public-eyebrow mt-7">{p('care')}</p>
           <h3 className="mt-3 text-3xl font-medium tracking-tight">{p('careTitle')}</h3>
           <p className="public-description mt-4">{p('careIntro')}</p>
@@ -301,7 +306,7 @@ export const PricingSection = () => {
   return (
     <section id="pricing" className="public-section">
       <div className="mb-7 grid items-stretch gap-5 lg:grid-cols-[minmax(0,.82fr)_minmax(480px,1.18fr)]">
-        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d110e] p-6 sm:p-8">
+        <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 sm:p-8">
           <div>
             <p className="public-eyebrow">{p('pricing')}</p>
             <h2 className="public-section-title mt-3">{p('pricingTitle')}</h2>
@@ -310,7 +315,7 @@ export const PricingSection = () => {
           <div
             role="group"
             aria-label={p('pricing')}
-            className="mt-8 inline-flex w-fit gap-1 rounded-lg border border-white/15 p-1"
+            className="mt-8 inline-flex w-fit gap-1 rounded-lg border border-border p-1"
           >
             {(['monthly', 'yearly'] as const).map((period) => (
               <button
@@ -318,7 +323,7 @@ export const PricingSection = () => {
                 type="button"
                 aria-pressed={billing === period}
                 onClick={() => setBilling(period)}
-                className={`rounded-md px-5 py-2 text-sm font-medium ${billing === period ? 'bg-[#e5ebe7] text-[#18251e]' : 'text-neutral-400 hover:text-white'}`}
+                className={`rounded-md px-5 py-2 text-sm font-medium ${billing === period ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {p(period)}
               </button>
@@ -342,27 +347,27 @@ export const PricingSection = () => {
           <article
             key={plan.id}
             data-plan={plan.id}
-            className={`flex min-w-0 flex-col rounded-xl border p-6 sm:p-7 ${index === 1 ? 'border-[#7c9a88] bg-[#142019]' : 'border-white/10 bg-[#0d110e]'}`}
+            className={`flex min-w-0 flex-col rounded-xl border p-6 sm:p-7 ${index === 1 ? 'border-primary bg-accent' : 'border-border bg-card'}`}
           >
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-medium">{p(plan.id)}</h3>
-              <CircleDot className="h-4 w-4 text-[#96b5a3]" />
+              <CircleDot className="h-4 w-4 text-primary" />
             </div>
             <p className="my-5 flex flex-wrap items-baseline gap-2">
               <span data-price className="text-4xl font-medium tracking-tight">
                 {plan[billing] === 0 ? p('free') : money.format(plan[billing])}
               </span>
               {plan[billing] > 0 && (
-                <span className="text-sm text-neutral-400">
+                <span className="text-sm text-muted-foreground">
                   {p(billing === 'monthly' ? 'month' : 'year')}
                 </span>
               )}
             </p>
-            <p className="min-h-12 text-sm leading-relaxed text-neutral-400">{p(plan.description)}</p>
-            <ul className="mb-7 mt-6 space-y-3 border-t border-white/10 pt-5">
+            <p className="min-h-12 text-sm leading-relaxed text-muted-foreground">{p(plan.description)}</p>
+            <ul className="mb-7 mt-6 space-y-3 border-t border-border pt-5">
               {plan.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm text-neutral-300">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#b0d3be]" />
+                <li key={feature} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   {p(feature)}
                 </li>
               ))}
@@ -377,7 +382,7 @@ export const PricingSection = () => {
           </article>
         ))}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-neutral-500">{p('pricingNote')}</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{p('pricingNote')}</p>
     </section>
   );
 };
@@ -401,13 +406,13 @@ export const ContactSection = () => {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
         </figure>
         <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
-          <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#4b6757]">
+          <p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">
             {t('nav.contact')}
           </p>
           <h2 className="public-section-title mt-4">{p('contactTitle')}</h2>
-          <p className="mt-5 text-base leading-relaxed text-[#3b5345]">{p('contactIntro')}</p>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">{p('contactIntro')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link to="/contact" className="public-button !bg-[#182d20] !text-white hover:!bg-[#294433]">
+            <Link to="/contact" className="public-button">
               {p('review')}
               <ArrowUpRight className="h-4 w-4" />
             </Link>

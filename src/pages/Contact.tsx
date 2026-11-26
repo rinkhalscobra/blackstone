@@ -37,7 +37,7 @@ const Contact = () => {
         {plan && (
           <div
             data-selected-plan={plan.id}
-            className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#789886] bg-[#132118] p-5"
+            className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary bg-accent p-5"
           >
             <div>
               <p className="public-eyebrow">{p('chosen')}</p>
@@ -57,7 +57,7 @@ const Contact = () => {
           </div>
         )}
         <div className="public-grid grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-          <div className="public-surface divide-y divide-white/10">
+          <div className="public-surface divide-y divide-border">
             {[
               { label: p('email'), value: PUBLIC_CONTACT.email, href: emailHref, icon: Mail },
               {
@@ -68,14 +68,14 @@ const Contact = () => {
               },
             ].map((item) => (
               <div key={item.label} className="p-6 sm:p-8">
-                <div className="mb-5 flex items-center gap-3 text-[#a6c7b3]">
+                <div className="mb-5 flex items-center gap-3 text-primary">
                   <item.icon className="h-5 w-5" />
                   <h2 className="text-sm font-medium">{item.label}</h2>
                 </div>
                 <div className="flex items-start justify-between gap-3">
                   <a
                     href={item.href}
-                    className="min-w-0 break-words text-xl font-medium tracking-tight hover:text-[#b7d5c3] sm:text-2xl"
+                    className="min-w-0 break-words text-xl font-medium tracking-tight hover:text-primary sm:text-2xl"
                   >
                     {item.value}
                   </a>
@@ -95,7 +95,7 @@ const Contact = () => {
             <div>
               <FileText className="mb-6 h-7 w-7" strokeWidth={1.4} />
               <h2 className="text-2xl font-medium tracking-tight">{p('preparation')}</h2>
-              <p className="mt-4 text-base leading-relaxed text-[#3b5345]">{p('preparationDesc')}</p>
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground">{p('preparationDesc')}</p>
             </div>
             <Link
               to={user ? '/dashboard/messages' : '/auth'}

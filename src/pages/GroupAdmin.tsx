@@ -429,18 +429,18 @@ const GroupAdmin = () => {
   if (!isGroupAdmin) return null;
 
   const roleColors: Record<string, string> = {
-    admin: 'bg-red-500/20 text-red-400 border-red-500/30',
-    group_admin: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    supervisor: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-    agent: 'bg-white/10 text-neutral-300 border-white/20',
+    admin: 'bg-red-500/20 text-red-700 border-red-500/30',
+    group_admin: 'bg-purple-500/20 text-purple-700 border-purple-500/30',
+    supervisor: 'bg-yellow-500/20 text-yellow-700 border-yellow-500/30',
+    agent: 'bg-muted text-muted-foreground border-border',
     user: 'bg-gray-500/20 text-gray-400 border-gray-500/30'
   };
 
   const statusColors: Record<string, string> = {
-    active: 'bg-green-500/20 text-green-400 border-green-500/30',
+    active: 'bg-green-500/20 text-green-700 border-green-500/30',
     inactive: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
-    invalid_language: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    suspended: 'bg-red-500/20 text-red-400 border-red-500/30'
+    invalid_language: 'bg-amber-500/20 text-amber-700 border-amber-500/30',
+    suspended: 'bg-red-500/20 text-red-700 border-red-500/30'
   };
 
   const groups = myGroup ? [myGroup] : [];
@@ -764,7 +764,7 @@ const GroupAdmin = () => {
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <Checkbox checked={p.is_active} onCheckedChange={() => handleTogglePromocode(p.id, p.is_active)} />
-                              <span className={p.is_active ? 'text-green-400' : 'text-muted-foreground'}>
+                              <span className={p.is_active ? 'text-green-700' : 'text-muted-foreground'}>
                                 {p.is_active ? t('common.active') : t('common.inactive')}
                               </span>
                             </div>
@@ -812,7 +812,7 @@ const GroupAdmin = () => {
                           <TableCell><Badge variant="outline">{ip.ip_version}</Badge></TableCell>
                           <TableCell className="text-muted-foreground hidden sm:table-cell">{ip.subject}</TableCell>
                           <TableCell>
-                            <Badge className={ip.action === 'ALLOW' ? 'bg-green-500/20 text-green-400 border-green-500/30 border' : 'bg-red-500/20 text-red-400 border-red-500/30 border'}>
+                            <Badge className={ip.action === 'ALLOW' ? 'bg-green-500/20 text-green-700 border-green-500/30 border': 'bg-red-500/20 text-red-700 border-red-500/30 border'}>
                               {ip.action}
                             </Badge>
                           </TableCell>
@@ -876,7 +876,7 @@ const GroupAdmin = () => {
                             </TableCell>
                             <TableCell>
                               <Badge className={session.is_active 
-                                ? 'bg-green-500/20 text-green-400 border-green-500/30 border' 
+                                ? 'bg-green-500/20 text-green-700 border-green-500/30 border'
                                 : 'bg-gray-500/20 text-gray-400 border-gray-500/30 border'
                               }>
                                 {session.is_active ? 'ACTIVE' : 'ENDED'}

@@ -20,7 +20,7 @@ export const CompanyRegistration = ({
       role="region"
       aria-labelledby={titleId}
       data-company-registration
-      className={cn('min-w-0 rounded-xl border border-white/10 bg-white/[0.02] p-5 sm:p-6', className)}
+      className={cn('min-w-0 rounded-xl border border-border bg-muted p-5 sm:p-6', className)}
     >
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-start gap-3">
@@ -37,7 +37,7 @@ export const CompanyRegistration = ({
           href={COMPANY.registryUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 min-w-0 max-w-full shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-white/15 px-4 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-white/5"
+          className="inline-flex min-h-11 min-w-0 max-w-full shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-border px-4 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           {copy.viewRecord}
           <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -45,7 +45,7 @@ export const CompanyRegistration = ({
       </div>
       <dl
         className={cn(
-          'mt-5 grid gap-5 border-t border-white/10 pt-5 text-sm',
+          'mt-5 grid gap-5 border-t border-border pt-5 text-sm',
           compact ? 'sm:grid-cols-[1fr_2fr]' : 'sm:grid-cols-2 xl:grid-cols-4',
         )}
       >

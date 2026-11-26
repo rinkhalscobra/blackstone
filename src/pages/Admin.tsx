@@ -33,6 +33,8 @@ import { CreateClientDialog } from '@/components/admin/CreateClientDialog';
 import { EditStaffNameDialog } from '@/components/admin/EditStaffNameDialog';
 import { DeleteUserDialog } from '@/components/admin/DeleteUserDialog';
 import { AgentClientsDialog } from '@/components/admin/AgentClientsDialog';
+import { BulkDeleteUsersDialog } from '@/components/admin/BulkDeleteUsersDialog';
+import { useBulkDeleteContent } from '@/i18n/bulkDelete';
 
 const errorMessage = (error: unknown) => error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error);
 
@@ -74,6 +76,8 @@ const Admin = () => {
   const { users, userRoles, groups, promocodes, ipWhitelist, ipLogs, loading: loadingData, error: dataError, refresh: fetchData } = useAdminData(user?.id, isAdmin, activeTab);
   const [updatingRole, setUpdatingRole] = useState<string | null>(null);
   const [customerSearch, setCustomerSearch] = useState('');
+  const p = useBulkDeleteContent();
+  const [customerSelection, setCustomerSelection] = useState({ ownerId: user?.id, ids: new Set<string>() });
   const deferredCustomerSearch = useDeferredValue(customerSearch);
 
   const roleByUserId = useMemo(() => new Map(userRoles.map((role) => [role.user_id, role.role])), [userRoles]);
@@ -215,6 +219,18 @@ const Admin = () => {
     });
   }, [users, roleByUserId, deferredCustomerSearch]);
   const customersPagination = useClientPagination(visibleCustomers, deferredCustomerSearch, 25);
+  const selectableCustomers = visibleCustomers.filter(customer => customer.id !== user?.id);
+  const selectedCustomers = selectableCustomers.filter(customer => customerSelection.ownerId === user?.id && customerSelection.ids.has(customer.id));
+  const selectedCustomerIds = new Set(selectedCustomers.map(customer => customer.id));
+  const selectablePageCustomers = customersPagination.items.filter(customer => customer.id !== user?.id);
+  const pageSelectedCount = selectablePageCustomers.filter(customer => selectedCustomerIds.has(customer.id)).length;
+  const toggleCustomers = (ids: string[], checked: boolean) => {
+    setCustomerSelection(previous => {
+      const next = new Set(previous.ownerId === user?.id ? previous.ids : []);
+      ids.forEach(id => checked ? next.add(id) : next.delete(id));
+      return { ownerId: user?.id, ids: next };
+    });
+  };
   const visibleAgents = useMemo(() => users.filter((u) => roleByUserId.get(u.id) === 'agent'), [users, roleByUserId]);
   const visibleSupervisors = useMemo(() => users.filter((u) => roleByUserId.get(u.id) === 'supervisor'), [users, roleByUserId]);
   const visibleAdmins = useMemo(() => users.filter((u) => roleByUserId.get(u.id) === 'admin'), [users, roleByUserId]);
@@ -227,20 +243,20 @@ const Admin = () => {
   const logsPagination = useClientPagination(ipLogs, '', 25);
   const getAgentCount = (groupId: string) => agentCountByGroupId.get(groupId) || 0;
 
-  if (!isAdmin) return null;
+  if (!isAdmin || !user) return null;
 
   const roleColors: Record<string, string> = {
-    admin: 'bg-red-500/20 text-red-400 border-red-500/30',
-    supervisor: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-    agent: 'bg-white/10 text-neutral-300 border-white/20',
+    admin: 'bg-red-500/20 text-red-700 border-red-500/30',
+    supervisor: 'bg-yellow-500/20 text-yellow-700 border-yellow-500/30',
+    agent: 'bg-muted text-muted-foreground border-border',
     user: 'bg-gray-500/20 text-gray-400 border-gray-500/30'
   };
 
   const statusColors: Record<string, string> = {
-    active: 'bg-green-500/20 text-green-400 border-green-500/30',
+    active: 'bg-green-500/20 text-green-700 border-green-500/30',
     inactive: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
-    invalid_language: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    suspended: 'bg-red-500/20 text-red-400 border-red-500/30'
+    invalid_language: 'bg-amber-500/20 text-amber-700 border-amber-500/30',
+    suspended: 'bg-red-500/20 text-red-700 border-red-500/30'
   };
 
   return (
@@ -307,18 +323,49 @@ const Admin = () => {
                     value={customerSearch}
                     onChange={(e) => {
                       setCustomerSearch(e.target.value);
+                      setCustomerSelection({ ownerId: user?.id, ids: new Set() });
                     }}
                     className="pl-9 h-9"
                   />
                 </div>
                 <CreateClientDialog groups={groups} onSuccess={fetchData} />
                 <BulkCreateUsersDialog groups={groups} onSuccess={fetchData} />
+                <BulkDeleteUsersDialog
+                  key={user?.id}
+                  users={selectedCustomers}
+                  callerId={user.id}
+                  onDeleted={ids => {
+                    toggleCustomers(ids, false);
+                    void fetchData();
+                  }}
+                />
               </div>
             </CardHeader>
             <CardContent className="p-0">
+              {selectedCustomers.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 border-b border-border bg-accent/50 px-4 py-3 text-sm">
+                  <span role="status" className="font-medium">{p('selected', { count: selectedCustomers.length })}</span>
+                  {selectedCustomers.length < selectableCustomers.length && (
+                    <Button size="sm" variant="link" className="h-auto whitespace-normal p-0 text-left" onClick={() => toggleCustomers(selectableCustomers.map(customer => customer.id), true)}>
+                      {p('selectAll', { count: selectableCustomers.length })}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" className="h-auto whitespace-normal px-2 py-1" onClick={() => setCustomerSelection({ ownerId: user?.id, ids: new Set() })}>
+                    {p('clear')}
+                  </Button>
+                </div>
+              )}
               <Table>
                 <TableHeader>
                   <TableRow className="border-border">
+                    <TableHead className="w-12">
+                      <Checkbox
+                        aria-label={p('selectPage')}
+                        disabled={selectablePageCustomers.length === 0}
+                        checked={pageSelectedCount === 0 ? false : pageSelectedCount === selectablePageCustomers.length ? true : 'indeterminate'}
+                        onCheckedChange={checked => toggleCustomers(selectablePageCustomers.map(customer => customer.id), checked === true)}
+                      />
+                    </TableHead>
                     <TableHead>{t('admin.fullName')}</TableHead>
                     <TableHead>{t('common.email')}</TableHead>
                     <TableHead>{t('admin.createdBy')}</TableHead>
@@ -329,7 +376,15 @@ const Admin = () => {
                 </TableHeader>
                 <TableBody>
                   {customersPagination.items.map((u) => (
-                    <TableRow key={u.id} className="border-border">
+                    <TableRow key={u.id} className="border-border" data-state={selectedCustomerIds.has(u.id) ? 'selected' : undefined}>
+                      <TableCell>
+                        <Checkbox
+                          aria-label={p('selectUser', { name: u.email || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.id })}
+                          checked={selectedCustomerIds.has(u.id)}
+                          disabled={u.id === user?.id}
+                          onCheckedChange={checked => toggleCustomers([u.id], checked === true)}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : 'N/A'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.email || 'N/A'}</TableCell>
                       <TableCell className="text-muted-foreground">{getCreatorName(u.created_by)}</TableCell>
@@ -357,7 +412,7 @@ const Admin = () => {
                     </TableRow>
                   ))}
                   {visibleCustomers.length === 0 && (
-                    <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">{t('admin.noCustomers')}</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">{t('admin.noCustomers')}</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -610,7 +665,7 @@ const Admin = () => {
                       <TableCell><Badge className={`${roleColors[p.role_type]} border`}>{p.role_type.toUpperCase()}</Badge></TableCell>
                       <TableCell>{p.times_used}{p.usage_limit ? `/${p.usage_limit}` : ''}</TableCell>
                       <TableCell>
-                        <Badge className={p.is_active ? 'bg-green-500/20 text-green-400 border-green-500/30 border' : 'bg-gray-500/20 text-gray-400 border-gray-500/30 border'}>
+                        <Badge className={p.is_active ? 'bg-green-500/20 text-green-700 border-green-500/30 border': 'bg-gray-500/20 text-gray-400 border-gray-500/30 border'}>
                           {p.is_active ? t('common.active').toUpperCase() : t('common.inactive').toUpperCase()}
                         </Badge>
                       </TableCell>
@@ -662,7 +717,7 @@ const Admin = () => {
                       <TableCell><Badge variant="outline">{ip.ip_version}</Badge></TableCell>
                       <TableCell className="text-muted-foreground">{ip.subject}</TableCell>
                       <TableCell>
-                        <Badge className={ip.action === 'ALLOW' ? 'bg-green-500/20 text-green-400 border-green-500/30 border' : 'bg-red-500/20 text-red-400 border-red-500/30 border'}>
+                        <Badge className={ip.action === 'ALLOW' ? 'bg-green-500/20 text-green-700 border-green-500/30 border': 'bg-red-500/20 text-red-700 border-red-500/30 border'}>
                           {ip.action}
                         </Badge>
                       </TableCell>
@@ -717,10 +772,10 @@ const Admin = () => {
                       <TableCell>
                         <Badge className={
                           log.action === 'ALLOWED' 
-                            ? 'bg-green-500/20 text-green-400 border-green-500/30 border' 
+                            ? 'bg-green-500/20 text-green-700 border-green-500/30 border'
                             : log.action === 'DENIED'
-                            ? 'bg-red-500/20 text-red-400 border-red-500/30 border'
-                            : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30 border'
+                            ? 'bg-red-500/20 text-red-700 border-red-500/30 border'
+                            : 'bg-yellow-500/20 text-yellow-700 border-yellow-500/30 border'
                         }>
                           {log.action}
                         </Badge>

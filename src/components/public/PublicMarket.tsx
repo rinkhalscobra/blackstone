@@ -44,16 +44,16 @@ export const PublicMarket = ({ compact = false }: { compact?: boolean }) => {
 
   return (
     <div className="public-surface">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-5">
         {!compact ? (
           <label className="flex min-w-0 flex-1 items-center gap-3">
-            <Search className="h-4 w-4 shrink-0 text-neutral-400" />
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="sr-only">{p('search')}</span>
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={p('search')}
-              className="w-full bg-transparent py-1 text-sm text-white placeholder:text-neutral-500"
+              className="w-full bg-transparent py-1 text-sm text-foreground placeholder:text-muted-foreground"
             />
           </label>
         ) : (
@@ -63,7 +63,7 @@ export const PublicMarket = ({ compact = false }: { compact?: boolean }) => {
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="inline-flex shrink-0 items-center gap-2 text-xs text-neutral-400 hover:text-white disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
           {p('refresh')}
@@ -71,31 +71,31 @@ export const PublicMarket = ({ compact = false }: { compact?: boolean }) => {
       </div>
       <div
         aria-busy={isFetching}
-        className={compact ? 'public-grid grid sm:grid-cols-3' : 'divide-y divide-white/10'}
+        className={compact ? 'public-grid grid sm:grid-cols-3' : 'divide-y divide-border'}
       >
         {rows.map((row, index) => (
           <div
             key={row.symbol}
             className={
               compact
-                ? `p-5 sm:p-7 ${index > 0 ? 'border-t border-white/10 sm:border-l sm:border-t-0' : ''}`
+                ? `p-5 sm:p-7 ${index > 0 ? 'border-t border-border sm:border-l sm:border-t-0' : ''}`
                 : 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_1fr_7rem]'
             }
           >
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#708775]/30 bg-[#1d2a21] text-[10px] font-semibold text-[#c0d6c7]">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-accent text-[10px] font-semibold text-primary">
                 {row.code}
               </span>
               <div>
                 <h3 className="text-sm font-medium">{CRYPTO_NAMES[row.code] || row.code}</h3>
-                <p className="text-xs text-neutral-500">{row.code} / USD</p>
+                <p className="text-xs text-muted-foreground">{row.code} / USD</p>
               </div>
             </div>
             <p className={`${compact ? 'mt-5 text-2xl' : 'text-right text-base'} font-medium tabular-nums`}>
               {row.price === null ? '—' : currency(row.price)}
             </p>
             <p
-              className={`${compact ? 'mt-2' : 'col-span-2 justify-end sm:col-span-1'} flex items-center gap-1 text-xs tabular-nums ${row.change === null ? 'text-neutral-500' : row.change >= 0 ? 'text-[#a7d9b9]' : 'text-red-300'}`}
+              className={`${compact ? 'mt-2' : 'col-span-2 justify-end sm:col-span-1'} flex items-center gap-1 text-xs tabular-nums ${row.change === null ? 'text-muted-foreground' : row.change >= 0 ? 'text-success' : 'text-red-700'}`}
             >
               {row.change !== null &&
                 (row.change >= 0 ? (
@@ -104,14 +104,14 @@ export const PublicMarket = ({ compact = false }: { compact?: boolean }) => {
                   <ArrowDownRight className="h-3.5 w-3.5" />
                 ))}
               {row.change === null ? '—' : `${row.change > 0 ? '+' : ''}${row.change.toFixed(2)}%`}
-              <span className="ml-1 text-neutral-500">24h</span>
+              <span className="ml-1 text-muted-foreground">24h</span>
             </p>
           </div>
         ))}
       </div>
       <p
         role="status"
-        className="border-t border-white/10 px-5 py-3 text-xs leading-relaxed text-neutral-500"
+        className="border-t border-border px-5 py-3 text-xs leading-relaxed text-muted-foreground"
       >
         {rows.length === 0
           ? p('emptySearch')

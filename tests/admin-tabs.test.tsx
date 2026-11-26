@@ -5,14 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, flush } from './renderHook';
 
 const mock = vi.hoisted(() => ({
-  user: { id: 'admin-a' }, from: vi.fn(), channel: vi.fn(), removeChannel: vi.fn(),
+  user: { id: 'admin-a' }, from: vi.fn(), channel: vi.fn(), removeChannel: vi.fn(), getSession: vi.fn(), invoke: vi.fn(),
   rows: {} as Record<string, Array<Record<string, unknown>>>,
   failures: {} as Record<string, Error>,
   realtime: null as null | (() => void),
 }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mock.user }) }));
 vi.mock('@/hooks/useAdmin', () => ({ useAdmin: () => ({ isAdmin: true }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mock.from, channel: mock.channel, removeChannel: mock.removeChannel } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mock.from, channel: mock.channel, removeChannel: mock.removeChannel, auth: { getSession: mock.getSession }, functions: { invoke: mock.invoke } } }));
 vi.mock('@/components/dashboard/StaffDashboardLayout', () => ({ StaffDashboardLayout: ({ children, onRefresh }: { children: ReactNode; onRefresh: () => void }) => <main><button onClick={onRefresh}>Refresh dashboard</button>{children}</main> }));
 vi.mock('@/components/admin/MFASetupDialog', () => ({ MFASetupDialog: () => null }));
 vi.mock('@/components/admin/CreateGroupDialog', () => ({ CreateGroupDialog: () => null }));
@@ -58,6 +58,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   mock.user = { id: 'admin-a' };
+  mock.getSession.mockResolvedValue({ data: { session: { user: mock.user, access_token: 'test-session' } }, error: null });
+  mock.invoke.mockResolvedValue({ data: { success: true }, error: null });
   mock.rows = {
     profiles: Array.from({ length: 69 }, (_, index) => profile(index)),
     user_roles: [], groups: [{ id: 'group-a', name: 'Main group' }],
@@ -179,6 +181,91 @@ describe('admin section navigation', () => {
     mountPage('/admin?tab=missing');
     await flush();
     expect(document.querySelector('[role="tab"][data-state="active"]')?.textContent).toContain('Customers');
+  });
+});
+
+describe('customer bulk deletion', () => {
+  const checkbox = (label: string) => document.querySelector<HTMLButtonElement>(`[role="checkbox"][aria-label="${label}"]`)!;
+  const deleteButton = () => [...document.querySelectorAll<HTMLButtonElement>('button')].find(element => element.textContent?.startsWith('Delete selected'))!;
+
+  it('selects a page, preserves selection across pages, selects all matches, and clears when searching', async () => {
+    mountPage();
+    await flush();
+    expect(deleteButton().disabled).toBe(true);
+    act(() => checkbox('Select users on this page').click());
+    expect(deleteButton().textContent).toBe('Delete selected (25)');
+    act(() => button('Next').click());
+    expect(checkbox('Select users on this page').getAttribute('aria-checked')).toBe('false');
+    act(() => checkbox('Select client25@example.test').click());
+    expect(deleteButton().textContent).toBe('Delete selected (26)');
+    expect(checkbox('Select users on this page').getAttribute('aria-checked')).toBe('mixed');
+    act(() => button('Select all 69 matching users').click());
+    expect(deleteButton().textContent).toBe('Delete selected (69)');
+    search('client68@');
+    await flush();
+    expect(deleteButton().textContent).toBe('Delete selected (0)');
+    expect(deleteButton().disabled).toBe(true);
+    act(() => checkbox('Select users on this page').click());
+    expect(deleteButton().textContent).toBe('Delete selected (1)');
+    expect(mock.invoke).not.toHaveBeenCalled();
+  });
+
+  it('requires confirmation and makes no deletion requests when cancelled', async () => {
+    mountPage();
+    await flush();
+    act(() => checkbox('Select client0@example.test').click());
+    act(() => deleteButton().click());
+    const dialog = document.querySelector('[role="alertdialog"]')!;
+    expect(dialog.textContent).toContain('client0@example.test');
+    expect(dialog.textContent).not.toContain('client1@example.test');
+    expect(mock.invoke).not.toHaveBeenCalled();
+    act(() => button('Cancel').click());
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(mock.invoke).not.toHaveBeenCalled();
+  });
+
+  it('removes successful deletions and keeps only failed users selected for retry', async () => {
+    mock.invoke.mockImplementation(async (_name, { body }) => {
+      if (body.userId === 'customer-1') return { data: { error: 'Deletion denied' }, error: null };
+      mock.rows.profiles = mock.rows.profiles.filter(row => row.id !== body.userId);
+      return { data: { success: true }, error: null };
+    });
+    mountPage();
+    await flush();
+    act(() => checkbox('Select client0@example.test').click());
+    act(() => checkbox('Select client1@example.test').click());
+    act(() => deleteButton().click());
+    await act(async () => button('Delete permanently (2)').click());
+    await flush();
+    expect(mock.invoke.mock.calls.map(([, options]) => options.body.userId).sort()).toEqual(['customer-0', 'customer-1']);
+    expect(deleteButton().textContent).toBe('Delete selected (1)');
+    expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain('Deletion denied');
+    expect(document.querySelector('[role="alertdialog"]')?.textContent).not.toContain('client0@example.test');
+    mock.invoke.mockImplementation(async (_name, { body }) => {
+      mock.rows.profiles = mock.rows.profiles.filter(row => row.id !== body.userId);
+      return { data: { success: true }, error: null };
+    });
+    await act(async () => button('Delete permanently (1)').click());
+    await flush();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(deleteButton().disabled).toBe(true);
+    expect(mock.invoke.mock.calls.map(([, options]) => options.body.userId)).toEqual(['customer-0', 'customer-1', 'customer-1']);
+  });
+
+  it('excludes staff, prevents selecting the current account, and clears selection on an account switch', async () => {
+    mock.rows.profiles.unshift(profile(100, { id: 'admin-a', email: 'self@example.test' }));
+    mock.rows.user_roles = [{ user_id: 'customer-1', role: 'agent' }];
+    const client = new QueryClient();
+    const mounted = renderHook(() => null, () => <QueryClientProvider client={client}><LanguageProvider><MemoryRouter><Admin /></MemoryRouter></LanguageProvider></QueryClientProvider>);
+    await flush();
+    expect(checkbox('Select self@example.test').disabled).toBe(true);
+    expect(checkbox('Select client1@example.test')).toBeNull();
+    act(() => checkbox('Select client0@example.test').click());
+    expect(deleteButton().textContent).toBe('Delete selected (1)');
+    mock.user = { id: 'admin-b' };
+    mounted.rerender();
+    await flush();
+    expect(deleteButton().disabled).toBe(true);
   });
 });
 

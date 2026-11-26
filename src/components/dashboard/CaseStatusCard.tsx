@@ -71,7 +71,7 @@ export const CaseStatusCard = ({
             </div>
           ) : currentStage >= stages.length - 1 ? (
             <div className="p-2 rounded-full bg-emerald-500/10">
-              <CheckCircle className="h-5 w-5 text-emerald-500" />
+              <CheckCircle className="h-5 w-5 text-emerald-700" />
             </div>
           ) : (
             <div className="p-2 rounded-full bg-primary/10">

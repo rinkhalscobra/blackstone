@@ -200,7 +200,7 @@ const RiskClassificationGrid = ({
           </div>
           <p className="mt-1 text-xs text-muted-foreground">42 {sourceLabel} cross-referenced against recovery intelligence.</p>
         </div>
-        <Badge variant="outline" className={cn('w-fit border-border bg-background/70 font-mono text-[10px]', running ? 'text-emerald-400' : 'text-amber-400')}>
+        <Badge variant="outline" className={cn('w-fit border-border bg-background/70 font-mono text-[10px]', running ? 'text-emerald-700' : 'text-amber-700')}>
           <span className={cn('mr-1.5 h-1.5 w-1.5 rounded-full', running ? 'animate-pulse bg-emerald-400' : 'bg-amber-400')} />
           {running ? `Signal ${scanPosition}/42` : 'Classification complete'}
         </Badge>
@@ -295,7 +295,7 @@ export const RecoveryInvestigationPanel = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="font-medium text-foreground">Investigation window</span>
-                <span className={cn('font-mono', remaining <= 0 ? 'text-amber-400' : 'text-primary')}>{formatRemaining(remaining)}</span>
+                <span className={cn('font-mono', remaining <= 0 ? 'text-amber-700' : 'text-primary')}>{formatRemaining(remaining)}</span>
               </div>
               <Progress value={progress} className="h-2" />
               <div className="flex justify-between text-[11px] text-muted-foreground">
@@ -324,7 +324,7 @@ export const RecoveryInvestigationPanel = ({
 
             {remaining <= 0 && (
               <div className="flex gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm">
-                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <p><span className="font-medium text-foreground">Analysis window complete.</span> Findings are awaiting analyst verification before publication.</p>
               </div>
             )}
@@ -353,7 +353,7 @@ export const RecoveryInvestigationPanel = ({
   if (!resultType || Object.keys(details).length === 0) {
     return (
       <div className="flex gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-5">
-        <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+        <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
         <div>
           <h3 className="font-semibold">Findings awaiting publication</h3>
           <p className="mt-1 text-sm text-muted-foreground">Your case is marked complete, but the investigation specialist has not yet published the supporting transaction details.</p>
@@ -367,15 +367,15 @@ export const RecoveryInvestigationPanel = ({
       <div className="border-b border-emerald-500/15 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
-              <Badge className="mb-1 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/15">Findings published</Badge>
+              <Badge className="mb-1 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">Findings published</Badge>
               <h3 className="text-xl font-semibold">Transaction path identified</h3>
             </div>
           </div>
-          {amount && <div className="text-left sm:text-right"><p className="text-xs text-muted-foreground">Identified value</p><p className="text-2xl font-bold text-emerald-400">{amount}</p></div>}
+          {amount && <div className="text-left sm:text-right"><p className="text-xs text-muted-foreground">Identified value</p><p className="text-2xl font-bold text-emerald-700">{amount}</p></div>}
         </div>
       </div>
 
@@ -389,7 +389,7 @@ export const RecoveryInvestigationPanel = ({
             <p className="font-medium">{isCrypto ? 'Blockchain transaction' : 'Bank transaction'}</p>
           </div>
           <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
-          <ShieldCheck className="h-5 w-5 text-emerald-400" />
+          <ShieldCheck className="h-5 w-5 text-emerald-700" />
         </div>
 
         <RiskClassificationGrid

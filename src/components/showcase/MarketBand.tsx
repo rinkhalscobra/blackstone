@@ -9,7 +9,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 const Panel = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
   <div
-    className={`rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl shadow-[0_8px_32px_hsl(0_0%_0%/0.5),inset_0_1px_0_hsl(0_0%_100%/0.06)] overflow-hidden ${className}`}
+    className={`rounded-3xl border border-border bg-muted backdrop-blur-xl shadow-[0_8px_32px_hsl(0_0%_0%/0.5),inset_0_1px_0_hsl(0_0%_100%/0.06)] overflow-hidden ${className}`}
   >
     {children}
   </div>
@@ -28,12 +28,12 @@ const MarketBand = () => {
         >
           <SectionEyebrow label="Live market" tag="Real time" />
           <h2 className="showcase-section-title mt-4">
-            <span className="block text-white">Live market.</span>
+            <span className="block text-foreground">Live market.</span>
             <span className="block animate-shiny" style={gradientStyle}>
               Real signal.
             </span>
           </h2>
-          <p className="mt-6 text-white/60 max-w-lg text-base leading-[1.5]">
+          <p className="mt-6 text-muted-foreground max-w-lg text-base leading-[1.5]">
             Every case starts with the truth on-chain. Track prices, spot momentum, and see the same
             data our recovery agents work with.
           </p>

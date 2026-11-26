@@ -291,7 +291,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                   onChange={(e) => setLoginEmail(e.target.value)}
                   required
                 />
-                {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-sm text-red-700 mt-1">{errors.email}</p>}
               </div>
 
               <div className="relative">
@@ -314,7 +314,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                     <Eye className="h-4 w-4 text-muted-foreground" />
                   )}
                 </button>
-                {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password}</p>}
+                {errors.password && <p className="text-sm text-red-700 mt-1">{errors.password}</p>}
               </div>
 
               <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
@@ -358,7 +358,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                   onChange={(e) => setSignupFirstName(e.target.value)}
                   required
                 />
-                {errors.firstName && <p className="text-sm text-red-500 mt-1">{errors.firstName}</p>}
+                {errors.firstName && <p className="text-sm text-red-700 mt-1">{errors.firstName}</p>}
               </div>
               <div>
                 <Input 
@@ -369,7 +369,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                   onChange={(e) => setSignupLastName(e.target.value)}
                   required
                 />
-                {errors.lastName && <p className="text-sm text-red-500 mt-1">{errors.lastName}</p>}
+                {errors.lastName && <p className="text-sm text-red-700 mt-1">{errors.lastName}</p>}
               </div>
             </div>
 
@@ -382,7 +382,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                 onChange={(e) => setSignupEmail(e.target.value)}
                 required
               />
-              {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
+              {errors.email && <p className="text-sm text-red-700 mt-1">{errors.email}</p>}
             </div>
 
             <div className="relative">
@@ -405,7 +405,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                   <Eye className="h-4 w-4 text-muted-foreground" />
                 )}
               </button>
-              {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password}</p>}
+              {errors.password && <p className="text-sm text-red-700 mt-1">{errors.password}</p>}
             </div>
 
             <div className="relative">
@@ -426,7 +426,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               </label>
             </div>
 
-            <Button type="submit" className="w-full bg-success hover:bg-success/90 text-white font-semibold">
+            <Button type="submit" className="w-full bg-success hover:bg-success/90 text-success-foreground font-semibold">
               SIGN UP!
             </Button>
 

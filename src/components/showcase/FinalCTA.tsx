@@ -20,17 +20,17 @@ const FinalCTA = () => (
         }}
       />
       <div className="relative">
-        <h2 className="showcase-section-title text-white">
+        <h2 className="showcase-section-title text-foreground">
           Stop counting the loss.
           <br />
           Start the recovery.
         </h2>
-        <p className="mt-6 text-white/60 max-w-md mx-auto text-sm leading-[1.6]">
+        <p className="mt-6 text-muted-foreground max-w-md mx-auto text-sm leading-[1.6]">
           Join thousands of victims who turned a total loss into a case with an outcome. Free consultation, no obligation.
         </p>
         <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
           <AppleButton label="Start your case" />
-          <button className="group inline-flex items-center gap-1 rounded-full border border-white/15 text-white text-sm font-medium px-5 py-3 hover:bg-white/5 transition-colors">
+          <button className="group inline-flex items-center gap-1 rounded-full border border-border text-foreground text-sm font-medium px-5 py-3 hover:bg-muted transition-colors">
             Talk to an agent
             <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-[1px]" />
           </button>

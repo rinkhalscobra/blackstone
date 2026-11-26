@@ -61,12 +61,12 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <Backdrop video />
 
       {/* Ticker */}
-      <div className="border-b border-white/5 bg-background/40 backdrop-blur-xl">
+      <div className="border-b border-border bg-background/40 backdrop-blur-xl">
         <CryptoTicker />
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-background/50 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl">
         <div className="container px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between sm:h-28">
             <div className="flex items-center gap-4">
@@ -99,7 +99,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           <div className="flex min-h-[calc(100vh-11rem)] flex-col">
             <nav
               aria-label="Dashboard navigation"
-              className="themed-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-white/5 bg-white/[0.015] px-3 py-2"
+              className="themed-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-muted px-3 py-2"
             >
               {navItems.map((item) => {
                 const active = location.pathname === item.path;
@@ -112,8 +112,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                     className={cn(
                       'relative flex shrink-0 items-center gap-2.5 rounded-lg px-4 py-2.5 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
                       active
-                        ? 'bg-white text-black shadow-sm'
-                        : 'text-muted-foreground hover:bg-white/[0.05] hover:text-foreground',
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
                   >
                     <item.icon className="h-5 w-5" />
@@ -122,7 +122,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                       <span
                         className={cn(
                           'min-w-4 rounded-full px-1 text-center text-[10px] tabular-nums',
-                          active ? 'bg-black/10 text-black' : 'bg-white/10 text-foreground',
+                          active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-foreground',
                         )}
                       >
                         {item.count}
@@ -136,31 +136,31 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             {/* Main column */}
             <div className="flex min-w-0 flex-1 flex-col">
               {/* Toolbar */}
-              <div className="flex h-11 shrink-0 items-center justify-between border-b border-white/5 bg-white/[0.01] px-4">
+              <div className="flex h-11 shrink-0 items-center justify-between border-b border-border bg-muted px-4">
                 <div className="flex items-center gap-1 text-muted-foreground">
                   <button
                     onClick={() => window.history.back()}
-                    className="p-1.5 rounded-md hover:bg-white/5 hover:text-foreground transition-colors"
+                    className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
                     aria-label="Back"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => window.history.forward()}
-                    className="p-1.5 rounded-md hover:bg-white/5 hover:text-foreground transition-colors"
+                    className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
                     aria-label="Forward"
                   >
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <span className="mx-1 h-4 w-px bg-white/10" />
+                  <span className="mx-1 h-4 w-px bg-muted" />
                   <button
-                    className="p-1.5 rounded-md hover:bg-white/5 hover:text-foreground transition-colors"
+                    className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
                     aria-label="Archive"
                   >
                     <Archive className="h-4 w-4" />
                   </button>
                   <button
-                    className="p-1.5 rounded-md hover:bg-white/5 hover:text-foreground transition-colors"
+                    className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
                     aria-label="Delete"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -169,7 +169,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                 <div className="flex items-center gap-1 text-muted-foreground">
                   <Eye className="h-4 w-4 opacity-0" />
                   <button
-                    className="p-1.5 rounded-md hover:bg-white/5 hover:text-foreground transition-colors"
+                    className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
                     aria-label="More"
                   >
                     <MoreHorizontal className="h-4 w-4" />

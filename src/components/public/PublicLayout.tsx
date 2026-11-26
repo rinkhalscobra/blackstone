@@ -50,7 +50,7 @@ const PublicNavigation = () => {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#080b09]/95 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background backdrop-blur-xl">
       <div className="public-gutter flex h-16 items-center justify-between gap-3 sm:h-28">
         <PublicBrand />
         <nav aria-label={p('explore')} className="hidden items-center gap-5 xl:flex">
@@ -62,22 +62,24 @@ const PublicNavigation = () => {
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <LanguageSelector />
-          <Link
-            className="public-button public-button-small hidden sm:inline-flex"
-            to={user ? dashboard : '/auth'}
-          >
-            {user ? t('nav.dashboard') : t('nav.login')}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="hidden sm:block">
+            <Link
+              className="public-button public-button-small"
+              to={user ? dashboard : '/auth'}
+            >
+              {user ? t('nav.dashboard') : t('nav.login')}
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button type="button" className="public-icon-button" aria-label={p('menu')}>
                 <Menu className="h-5 w-5" />
               </button>
             </SheetTrigger>
-            <SheetContent className="w-[min(100%,380px)] overflow-y-auto border-white/10 bg-[#0d110e] text-white">
+            <SheetContent className="w-[min(100%,380px)] overflow-y-auto border-border bg-card text-foreground">
               <SheetHeader>
-                <SheetTitle className="text-left text-white">{p('explore')}</SheetTitle>
+                <SheetTitle className="text-left text-foreground">{p('explore')}</SheetTitle>
               </SheetHeader>
               <nav aria-label={p('menu')} className="mt-7 grid gap-1">
                 {sections.map((item) => (
@@ -85,18 +87,18 @@ const PublicNavigation = () => {
                     key={item.id}
                     onClick={() => setOpen(false)}
                     href={`${home ? '' : '/'}#${item.id}`}
-                    className="rounded-lg px-3 py-3 text-base hover:bg-white/5"
+                    className="rounded-lg px-3 py-3 text-base hover:bg-muted"
                   >
                     {item.label}
                   </a>
                 ))}
-                <div className="my-4 h-px bg-white/10" />
+                <div className="my-4 h-px bg-muted" />
                 {pages.map((item) => (
                   <Link
                     key={item.href}
                     onClick={() => setOpen(false)}
                     to={item.href}
-                    className="rounded-lg px-3 py-3 text-sm text-neutral-300 hover:bg-white/5"
+                    className="rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"
                   >
                     {item.label}
                   </Link>
@@ -149,14 +151,14 @@ const PublicFooter = () => {
     },
   ];
   return (
-    <footer className="public-gutter border-t border-white/10 bg-[#090c0a] py-9">
+    <footer className="public-gutter border-t border-border bg-background py-9">
       <div className="grid gap-9 md:grid-cols-[1.3fr_2fr] lg:gap-16">
         <div>
           <PublicBrand />
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-neutral-400">{p('footerIntro')}</p>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">{p('footerIntro')}</p>
           <a
             href={`mailto:${PUBLIC_CONTACT.email}`}
-            className="mt-5 inline-flex items-center gap-2 text-sm text-[#c6d9ce] hover:text-white"
+            className="mt-5 inline-flex items-center gap-2 text-sm text-primary hover:text-foreground"
           >
             {PUBLIC_CONTACT.email}
             <ArrowUpRight className="h-4 w-4" />
@@ -169,7 +171,7 @@ const PublicFooter = () => {
               <ul className="mt-4 space-y-3">
                 {group.links.map(([href, label]) => (
                   <li key={href}>
-                    <Link to={href} className="text-sm text-neutral-300 hover:text-white">
+                    <Link to={href} className="text-sm text-muted-foreground hover:text-foreground">
                       {label}
                     </Link>
                   </li>
@@ -180,7 +182,7 @@ const PublicFooter = () => {
         </div>
       </div>
       <CompanyRegistration compact className="mt-8" />
-      <div className="mt-9 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-5 text-xs leading-relaxed text-neutral-500">
+      <div className="mt-9 flex flex-wrap justify-between gap-4 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
         <span>
           © {new Date().getFullYear()} {COMPANY.legalName} {p('rights')}
         </span>
@@ -200,7 +202,7 @@ export const PublicLayout = ({ children }: { children: ReactNode }) => {
   }, [pathname, hash]);
 
   return (
-    <div className="public-site showcase-root relative min-h-screen bg-[#080a09] text-white">
+    <div className="public-site showcase-root relative min-h-screen bg-background text-foreground">
       <PublicNavigation />
       <main id="public-main">{children}</main>
       <PublicFooter />
@@ -222,7 +224,7 @@ export const PublicPageHeader = ({
       <span className="h-1.5 w-1.5 rounded-full bg-emerald-200" />
       {eyebrow}
     </p>
-    <div className="mt-5 grid gap-5 border-b border-white/10 pb-7 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-10">
+    <div className="mt-5 grid gap-5 border-b border-border pb-7 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-10">
       <h1 className="public-page-title">{title}</h1>
       {description && <p className="public-description">{description}</p>}
     </div>
@@ -257,7 +259,7 @@ export const PublicSectionHeading = ({
 export const PublicTextLink = ({ to, children }: { to: string; children: ReactNode }) => (
   <Link
     to={to}
-    className="inline-flex items-center gap-2 text-sm font-medium text-[#c6d9ce] hover:text-white"
+    className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-foreground"
   >
     {children}
     <ArrowRight className="h-4 w-4" aria-hidden="true" />

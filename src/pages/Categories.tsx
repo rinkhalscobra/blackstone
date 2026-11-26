@@ -23,7 +23,7 @@ const Categories = () => {
         <div className="public-grid grid gap-5 md:grid-cols-3">
           {entries.map((item, index) => (
             <article key={item.title} className="public-surface p-6 sm:p-8">
-              <div className="flex justify-between text-[#abcbb8]">
+              <div className="flex justify-between text-primary">
                 <item.icon className="h-7 w-7" strokeWidth={1.4} />
                 <span className="text-xs">0{index + 1}</span>
               </div>

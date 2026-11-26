@@ -160,9 +160,9 @@ export default function PasswordResetRequests() {
   };
 
   const statusColors: Record<string, string> = {
-    pending: 'bg-yellow-500/20 text-yellow-400',
-    approved: 'bg-green-500/20 text-green-400',
-    rejected: 'bg-red-500/20 text-red-400',
+    pending: 'bg-yellow-500/20 text-yellow-700',
+    approved: 'bg-green-500/20 text-green-700',
+    rejected: 'bg-red-500/20 text-red-700',
   };
 
   if (loading) {
@@ -243,7 +243,7 @@ export default function PasswordResetRequests() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-green-400 hover:text-green-300"
+                          className="text-green-700 hover:text-green-700"
                           onClick={() => openApproveDialog(request)}
                           disabled={processingId === request.id}
                         >
@@ -257,7 +257,7 @@ export default function PasswordResetRequests() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-red-400 hover:text-red-300"
+                          className="text-red-700 hover:text-red-700"
                           onClick={() => handleAction(request.id, 'reject')}
                           disabled={processingId === request.id}
                         >
@@ -279,7 +279,7 @@ export default function PasswordResetRequests() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Check className="h-5 w-5 text-green-400" />
+              <Check className="h-5 w-5 text-green-700" />
               {t('admin.approvePasswordReset')}
             </DialogTitle>
             <DialogDescription>
@@ -322,7 +322,7 @@ export default function PasswordResetRequests() {
               )}
 
               <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-md">
-                <p className="text-xs text-green-600 dark:text-green-400">
+                <p className="text-xs text-green-600 dark:text-green-700">
                   {t('admin.approvePasswordResetNote')}
                 </p>
               </div>

@@ -53,7 +53,7 @@ const SidebarMarketRates = ({ className }: { className?: string }) => {
   }, [loadRates]);
 
   return (
-    <section className={cn('mt-4 flex flex-1 flex-col border-t border-white/5 pt-4', className)} aria-label="Market rates">
+    <section className={cn('mt-4 flex flex-1 flex-col border-t border-border pt-4', className)} aria-label="Market rates">
       <div className="mb-2 flex items-center justify-between px-4">
         <div>
           <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground/70">MARKET RATES</p>
@@ -67,7 +67,7 @@ const SidebarMarketRates = ({ className }: { className?: string }) => {
           className="grid flex-1 gap-1.5 px-4 py-2"
           style={{ gridTemplateRows: `repeat(${CRYPTO_SYMBOLS.length}, minmax(42px, 64px))` }}
         >
-          {CRYPTO_SYMBOLS.map((symbol) => <div key={symbol} className="min-h-10 animate-pulse rounded bg-white/[0.04]" />)}
+          {CRYPTO_SYMBOLS.map((symbol) => <div key={symbol} className="min-h-10 animate-pulse rounded bg-muted" />)}
         </div>
       ) : !snapshot ? (
         <p className="px-4 py-2 text-[11px] text-muted-foreground">Rates temporarily unavailable</p>
@@ -85,10 +85,10 @@ const SidebarMarketRates = ({ className }: { className?: string }) => {
               const change = Number(quote.percent_change);
               const positive = change >= 0;
               return (
-                <div key={symbol} className="flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2.5 text-[11px] transition-colors hover:bg-white/[0.035]">
+                <div key={symbol} className="flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2.5 text-[11px] transition-colors hover:bg-muted">
                   <span className="w-8 font-medium text-foreground">{symbol.split('/')[0]}</span>
                   <span className="ml-auto tabular-nums text-muted-foreground">{formatCryptoPrice(price)}</span>
-                  <span className={cn('flex w-12 items-center justify-end gap-0.5 tabular-nums', positive ? 'text-emerald-400' : 'text-rose-400')}>
+                  <span className={cn('flex w-12 items-center justify-end gap-0.5 tabular-nums', positive ? 'text-emerald-700' : 'text-rose-700')}>
                     {positive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                     {Math.abs(change).toFixed(1)}%
                   </span>
@@ -96,7 +96,7 @@ const SidebarMarketRates = ({ className }: { className?: string }) => {
               );
             })}
           </div>
-          <p className="mt-3 border-t border-white/5 px-4 pt-3 text-[9px] text-muted-foreground/50">
+          <p className="mt-3 border-t border-border px-4 pt-3 text-[9px] text-muted-foreground/50">
             Updated {new Date(snapshot.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>

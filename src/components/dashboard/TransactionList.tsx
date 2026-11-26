@@ -113,7 +113,7 @@ export const TransactionList = ({ transactions, showAll = false }: TransactionLi
                     "ml-0 mt-4 flex gap-3 rounded-md border p-3 text-sm sm:ml-16",
                     tx.status === 'approved' ? "border-green-500/25 bg-green-500/5" : "border-red-500/25 bg-red-500/5",
                   )}>
-                    <MessageSquareText className={cn("mt-0.5 h-4 w-4 shrink-0", tx.status === 'approved' ? "text-green-400" : "text-red-400")} />
+                    <MessageSquareText className={cn("mt-0.5 h-4 w-4 shrink-0", tx.status === 'approved' ? "text-green-700" : "text-red-700")} />
                     <div>
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Message from your case team</p>
                       <p className="mt-1 whitespace-pre-wrap text-foreground">{tx.review_message}</p>

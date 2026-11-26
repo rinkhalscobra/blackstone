@@ -36,8 +36,8 @@ const cases = [
 ];
 
 const labels = [
-  { name: "BTC", color: "#ffffff" },
-  { name: "ETH", color: "#d4d4d4" },
+  { name: "BTC", color: "#21523c" },
+  { name: "ETH", color: "#396b51" },
   { name: "USDT", color: "#a3a3a3" },
   { name: "SOL", color: "#737373" },
 ];
@@ -51,21 +51,21 @@ const AppMockup = () => (
     transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
     className="showcase-anchor relative z-10 w-full px-4 py-12 sm:px-6 md:py-16 lg:px-8"
   >
-    <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#090909]/90 backdrop-blur-2xl shadow-[0_40px_120px_-20px_rgba(255,255,255,0.12)]">
+    <div className="relative rounded-2xl overflow-hidden border border-border bg-card backdrop-blur-2xl shadow-card">
       {/* Title bar */}
-      <div className="h-9 border-b border-white/10 flex items-center px-4 relative bg-black/40">
+      <div className="h-9 border-b border-border flex items-center px-4 relative bg-muted">
         <div className="flex gap-2">
-          <span className="w-3 h-3 rounded-full bg-white/55" />
-          <span className="w-3 h-3 rounded-full bg-white/35" />
-          <span className="w-3 h-3 rounded-full bg-white/20" />
+          <span className="w-3 h-3 rounded-full bg-muted" />
+          <span className="w-3 h-3 rounded-full bg-muted" />
+          <span className="w-3 h-3 rounded-full bg-muted" />
         </div>
-        <span className="absolute left-1/2 -translate-x-1/2 text-xs text-white/50">Crest Financial — Case Center</span>
+        <span className="absolute left-1/2 -translate-x-1/2 text-xs text-muted-foreground">Crest Financial — Case Center</span>
       </div>
 
       <div className="grid grid-cols-12 h-[520px]">
         {/* Sidebar */}
-        <div className="col-span-3 border-r border-white/10 bg-black/30 p-4 flex flex-col gap-4">
-          <button className="rounded-lg bg-white text-black text-xs font-semibold px-3 py-2 flex items-center justify-center gap-1.5">
+        <div className="col-span-3 border-r border-border bg-muted p-4 flex flex-col gap-4">
+          <button className="rounded-lg bg-primary text-primary-foreground text-xs font-semibold px-3 py-2 flex items-center justify-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             View my case
           </button>
@@ -73,19 +73,19 @@ const AppMockup = () => (
             {navItems.map(({ icon: Icon, label, count, active }) => (
               <div
                 key={label}
-                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5"}`}
+                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs ${active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted"}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span className="flex-1">{label}</span>
-                {count && <span className="text-[10px] text-white/40">{count}</span>}
+                {count && <span className="text-[10px] text-muted-foreground">{count}</span>}
               </div>
             ))}
           </div>
           <div className="mt-2">
-            <div className="text-[10px] uppercase tracking-widest text-white/40 mb-2 px-2.5">Labels</div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 px-2.5">Labels</div>
             <div className="flex flex-col gap-1">
               {labels.map((l) => (
-                <div key={l.name} className="flex items-center gap-2.5 px-2.5 py-1 text-xs text-white/70">
+                <div key={l.name} className="flex items-center gap-2.5 px-2.5 py-1 text-xs text-muted-foreground">
                   <span className="w-2 h-2 rounded-full" style={{ background: l.color }} />
                   {l.name}
                 </div>
@@ -95,27 +95,27 @@ const AppMockup = () => (
         </div>
 
         {/* Case list */}
-        <div className="col-span-4 border-r border-white/10 flex flex-col">
-          <div className="h-10 px-3 border-b border-white/10 flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-white/40" />
-            <input readOnly value="Search cases" className="bg-transparent text-xs text-white/60 outline-none w-full" />
+        <div className="col-span-4 border-r border-border flex flex-col">
+          <div className="h-10 px-3 border-b border-border flex items-center gap-2">
+            <Search className="w-3.5 h-3.5 text-muted-foreground" />
+            <input readOnly value="Search cases" className="bg-transparent text-xs text-muted-foreground outline-none w-full" />
           </div>
           <div className="flex-1 overflow-hidden">
             {cases.map((c, i) => (
               <div
                 key={i}
-                className={`px-3 py-2.5 border-b border-white/5 cursor-pointer ${c.active ? "bg-white/[0.04]" : ""}`}
+                className={`px-3 py-2.5 border-b border-border cursor-pointer ${c.active ? "bg-muted" : ""}`}
               >
                 <div className="flex items-center gap-2 mb-1">
                   {c.unread && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                  <span className="text-xs font-semibold text-white truncate flex-1">{c.from}</span>
-                  <span className="text-[10px] text-white/40">{c.time}</span>
+                  <span className="text-xs font-semibold text-foreground truncate flex-1">{c.from}</span>
+                  <span className="text-[10px] text-muted-foreground">{c.time}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <span className="text-[11px] text-white/80 truncate">{c.subject}</span>
-                  <span className="text-[10px] font-semibold text-white">{c.amount}</span>
+                  <span className="text-[11px] text-muted-foreground truncate">{c.subject}</span>
+                  <span className="text-[10px] font-semibold text-foreground">{c.amount}</span>
                 </div>
-                <div className="text-[10px] text-white/40 truncate">{c.preview}</div>
+                <div className="text-[10px] text-muted-foreground truncate">{c.preview}</div>
               </div>
             ))}
           </div>
@@ -123,45 +123,45 @@ const AppMockup = () => (
 
         {/* Reader */}
         <div className="col-span-5 flex flex-col">
-          <div className="h-10 px-3 border-b border-white/10 flex items-center gap-1">
+          <div className="h-10 px-3 border-b border-border flex items-center gap-1">
             {[Reply, Forward, Archive, Trash2].map((Icon, i) => (
-              <button key={i} className="w-7 h-7 rounded-md hover:bg-white/5 flex items-center justify-center text-white/70">
+              <button key={i} className="w-7 h-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground">
                 <Icon className="w-3.5 h-3.5" />
               </button>
             ))}
             <div className="ml-auto">
-              <button className="w-7 h-7 rounded-md hover:bg-white/5 flex items-center justify-center text-white/70">
+              <button className="w-7 h-7 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground">
                 <MoreHorizontal className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
           <div className="flex-1 overflow-hidden p-5">
-            <h3 className="text-base font-semibold text-white mb-3">Exchange scam · BTC recovery</h3>
+            <h3 className="text-base font-semibold text-foreground mb-3">Exchange scam · BTC recovery</h3>
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-white to-neutral-600 flex items-center justify-center text-[11px] font-bold text-black">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-accent to-muted flex items-center justify-center text-[11px] font-bold text-black">
                 R
               </div>
               <div className="flex-1">
-                <div className="text-xs font-medium text-white">Recovery Team</div>
-                <div className="text-[10px] text-white/40">to you · 9:41 AM</div>
+                <div className="text-xs font-medium text-foreground">Recovery Team</div>
+                <div className="text-[10px] text-muted-foreground">to you · 9:41 AM</div>
               </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20 font-medium">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border font-medium">
                 Phase 3 · Legal
               </span>
             </div>
 
             <div className="liquid-glass rounded-xl p-3 mb-4">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-white/80" />
-                <span className="text-[11px] font-semibold text-white">Summary by Crest Financial AI</span>
+                <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-[11px] font-semibold text-foreground">Summary by Crest Financial AI</span>
               </div>
-              <p className="text-[11px] text-white/70 leading-relaxed">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
                 On-chain trace complete across 3 clusters. Funds routed via a licensed VASP — freeze request filed. Estimated recovery: 68%. No further action required from you.
               </p>
             </div>
 
-            <div className="space-y-2 text-[11px] text-white/70 leading-relaxed">
+            <div className="space-y-2 text-[11px] text-muted-foreground leading-relaxed">
               <p>Hello,</p>
               <p>
                 We finalized the chain-of-custody report on the 1.42 BTC transferred out of your exchange account on May 3.
@@ -171,10 +171,10 @@ const AppMockup = () => (
                 Two of the three receiving wallets were cashed out through a compliant exchange — our freeze request is
                 filed and expected to be processed within 72 hours.
               </p>
-              <p className="text-white/50">— The Crest Financial Team</p>
+              <p className="text-muted-foreground">— The Crest Financial Team</p>
             </div>
 
-            <div className="mt-4 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-white/10 bg-white/[0.03] text-[11px] text-white/70">
+            <div className="mt-4 inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-border bg-muted text-[11px] text-muted-foreground">
               <Paperclip className="w-3 h-3" />
               case-file-24601.pdf
             </div>

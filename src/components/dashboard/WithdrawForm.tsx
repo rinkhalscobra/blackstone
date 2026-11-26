@@ -347,7 +347,7 @@ export const WithdrawForm = () => {
               </div>
               {insufficientCrypto && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>Insufficient {selectedCrypto.symbol} balance.</AlertDescription></Alert>}
               <div className="flex gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <p className="text-muted-foreground">Verify the network, full address, and any required memo before submitting. The request remains pending until reviewed by the case team.</p>
               </div>
               <p className="text-xs text-muted-foreground">{priceLoading ? "Loading market price..." : unitPrice > 0 ? `Reference price: ${formatCurrency(unitPrice, "USD")} per ${selectedCrypto.symbol}` : "Market price unavailable"}</p>

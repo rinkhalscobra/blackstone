@@ -23,15 +23,15 @@ const items = [
 ];
 
 const Testimonials = () => (
-  <section className="relative z-10 w-full border-t border-white/10 px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+  <section className="relative z-10 w-full border-t border-border px-4 py-16 sm:px-6 md:py-20 lg:px-8">
     <div className="grid md:grid-cols-3 gap-6">
       {items.map((t) => (
         <figure key={t.name} className="liquid-glass rounded-2xl p-6">
-          <blockquote className="text-sm text-white/80 leading-[1.6]">"{t.quote}"</blockquote>
-          <figcaption className="mt-6 pt-5 border-t border-white/10">
-            <div className="text-sm font-semibold text-white">{t.name}</div>
-            <div className="text-xs text-white/50">{t.role}</div>
-            <div className="text-xs text-white font-semibold tracking-wide mt-1">{t.company}</div>
+          <blockquote className="text-sm text-muted-foreground leading-[1.6]">"{t.quote}"</blockquote>
+          <figcaption className="mt-6 pt-5 border-t border-border">
+            <div className="text-sm font-semibold text-foreground">{t.name}</div>
+            <div className="text-xs text-muted-foreground">{t.role}</div>
+            <div className="text-xs text-foreground font-semibold tracking-wide mt-1">{t.company}</div>
           </figcaption>
         </figure>
       ))}

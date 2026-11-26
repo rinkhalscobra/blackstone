@@ -433,10 +433,10 @@ const CustomerDetailContent = (): JSX.Element => {
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case 'success': return <CheckCircle className="h-5 w-5 text-green-400" />;
-      case 'warning': return <AlertTriangle className="h-5 w-5 text-yellow-400" />;
-      case 'error': return <AlertCircle className="h-5 w-5 text-red-400" />;
-      default: return <Info className="h-5 w-5 text-neutral-300" />;
+      case 'success': return <CheckCircle className="h-5 w-5 text-green-700" />;
+      case 'warning': return <AlertTriangle className="h-5 w-5 text-yellow-700" />;
+      case 'error': return <AlertCircle className="h-5 w-5 text-red-700" />;
+      default: return <Info className="h-5 w-5 text-muted-foreground" />;
     }
   };
 
@@ -461,14 +461,14 @@ const CustomerDetailContent = (): JSX.Element => {
   }
 
   const statusColors: Record<string, string> = {
-    active: 'bg-green-500/20 text-green-400',
+    active: 'bg-green-500/20 text-green-700',
     inactive: 'bg-gray-500/20 text-gray-400',
-    invalid_language: 'bg-amber-500/20 text-amber-400',
-    suspended: 'bg-red-500/20 text-red-400',
-    pending: 'bg-yellow-500/20 text-yellow-400',
-    approved: 'bg-green-500/20 text-green-400',
-    rejected: 'bg-red-500/20 text-red-400',
-    processing: 'bg-white/10 text-neutral-300'
+    invalid_language: 'bg-amber-500/20 text-amber-700',
+    suspended: 'bg-red-500/20 text-red-700',
+    pending: 'bg-yellow-500/20 text-yellow-700',
+    approved: 'bg-green-500/20 text-green-700',
+    rejected: 'bg-red-500/20 text-red-700',
+    processing: 'bg-muted text-muted-foreground'
   };
 
   return (
@@ -872,7 +872,7 @@ const CustomerDetailContent = (): JSX.Element => {
                     <CardHeader className="border-b border-border cursor-pointer flex-row items-center justify-between">
                       <CardTitle className="text-sm flex items-center gap-2">
                         <ChevronDown className={`h-4 w-4 transition-transform ${notesOpen ? '' : '-rotate-90'}`} />
-                        {t('customerDetail.notes').toUpperCase()}: <Badge variant="secondary" className="bg-purple-500/20 text-purple-400">{notes.length}</Badge>
+                        {t('customerDetail.notes').toUpperCase()}: <Badge variant="secondary" className="bg-purple-500/20 text-purple-700">{notes.length}</Badge>
                       </CardTitle>
                       <div className="flex gap-1">
                         <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); fetchCustomerData(); }}>
@@ -931,7 +931,7 @@ const CustomerDetailContent = (): JSX.Element => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4">
-                <Button variant="default" size="sm" className="bg-white text-black hover:bg-neutral-200">
+                <Button variant="default" size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                   <Plus className="h-4 w-4 mr-2" /> {t('common.add').toUpperCase()} / {t('common.update').toUpperCase()}
                 </Button>
               </CardContent>
@@ -1001,10 +1001,10 @@ const CustomerDetailContent = (): JSX.Element => {
                             {tx.status === 'pending' && (
                               <div className="flex gap-1 justify-end">
                                 <TransactionReviewDialog transaction={tx} action="approved" onReviewed={fetchCustomerData}>
-                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-green-400" title="Approve and message client"><Check className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-green-700" title="Approve and message client"><Check className="h-4 w-4" /></Button>
                                 </TransactionReviewDialog>
                                 <TransactionReviewDialog transaction={tx} action="rejected" onReviewed={fetchCustomerData}>
-                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-red-400" title="Reject and message client"><X className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-red-700" title="Reject and message client"><X className="h-4 w-4" /></Button>
                                 </TransactionReviewDialog>
                               </div>
                             )}

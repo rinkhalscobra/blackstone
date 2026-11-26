@@ -20,7 +20,7 @@ const News = () => {
       <PublicPageHeader eyebrow={p('resources')} title={p('newsTitle')} description={p('newsIntro')} />
       <section className="public-section !pt-0">
         <label className="public-surface mb-6 flex items-center gap-3 px-5 py-4">
-          <Search className="h-5 w-5 shrink-0 text-neutral-400" />
+          <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
           <span className="sr-only">{p('resources')}</span>
           <input
             value={search}
@@ -34,16 +34,16 @@ const News = () => {
             <AccordionItem key={guide.title} value={guide.title} className="public-surface px-5 sm:px-7">
               <AccordionTrigger className="gap-4 py-6 text-left hover:no-underline">
                 <span className="flex items-start gap-4">
-                  <FileText className="mt-1 h-5 w-5 shrink-0 text-[#a5cbb4]" />
+                  <FileText className="mt-1 h-5 w-5 shrink-0 text-primary" />
                   <span>
                     <span className="block text-xl font-medium">{p(guide.title)}</span>
-                    <span className="mt-3 block text-sm font-normal leading-relaxed text-neutral-400">
+                    <span className="mt-3 block text-sm font-normal leading-relaxed text-muted-foreground">
                       {p(guide.description)}
                     </span>
                   </span>
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="border-t border-white/10 py-5 text-base leading-relaxed text-neutral-300">
+              <AccordionContent className="border-t border-border py-5 text-base leading-relaxed text-muted-foreground">
                 {p(guide.body)}
                 <div className="mt-5">
                   <PublicTextLink to="/faq">{p('readMore')}</PublicTextLink>

@@ -69,7 +69,7 @@ const getEventStyle = (eventType: string) => {
     case 'case_closed':
       return {
         iconBg: 'bg-emerald-500/20',
-        iconColor: 'text-emerald-500',
+        iconColor: 'text-emerald-700',
         borderColor: 'border-emerald-500/30',
         dotColor: 'bg-emerald-500'
       };
@@ -93,7 +93,7 @@ const getEventStyle = (eventType: string) => {
     case 'document':
       return {
         iconBg: 'bg-amber-500/20',
-        iconColor: 'text-amber-500',
+        iconColor: 'text-amber-700',
         borderColor: 'border-amber-500/30',
         dotColor: 'bg-amber-500'
       };

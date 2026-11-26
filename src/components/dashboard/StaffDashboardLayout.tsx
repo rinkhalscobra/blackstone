@@ -24,19 +24,19 @@ interface StaffDashboardLayoutProps {
 
 const roleConfig = {
   admin: {
-    color: 'bg-red-500/20 text-red-400 border-red-500/30',
+    color: 'bg-red-500/20 text-red-700 border-red-500/30',
     label: 'Super Admin',
   },
   group_admin: {
-    color: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+    color: 'bg-purple-500/20 text-purple-700 border-purple-500/30',
     label: 'Group Admin',
   },
   supervisor: {
-    color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+    color: 'bg-yellow-500/20 text-yellow-700 border-yellow-500/30',
     label: 'Supervisor',
   },
   agent: {
-    color: 'bg-white/10 text-neutral-300 border-white/20',
+    color: 'bg-muted text-muted-foreground border-border',
     label: 'Agent',
   },
 };

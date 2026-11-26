@@ -188,7 +188,7 @@ export const PendingTransactions = ({
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border">
         <CardTitle className="text-base flex items-center gap-2">
           {t('transactions.pending') || 'Pending Transactions'}
-          <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-400">
+          <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-700">
             {transactions.length}
           </Badge>
         </CardTitle>
@@ -221,9 +221,9 @@ export const PendingTransactions = ({
                   : 'bg-red-500/20'
               }`}>
                 {tx.type === 'deposit' ? (
-                  <ArrowDownLeft className="h-5 w-5 text-green-400" />
+                  <ArrowDownLeft className="h-5 w-5 text-green-700" />
                 ) : (
-                  <ArrowUpRight className="h-5 w-5 text-red-400" />
+                  <ArrowUpRight className="h-5 w-5 text-red-700" />
                 )}
               </div>
 
@@ -272,12 +272,12 @@ export const PendingTransactions = ({
                   <Eye className="h-4 w-4" />
                 </Button>
                 <TransactionReviewDialog transaction={tx} action="approved" onReviewed={fetchTransactions}>
-                  <Button size="sm" variant="outline" aria-label="Approve" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-green-500/30 bg-green-500/20 text-green-400 hover:bg-green-500/30 hover:text-green-300">
+                  <Button size="sm" variant="outline" aria-label="Approve" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-green-500/30 bg-green-500/20 text-green-700 hover:bg-green-500/30 hover:text-green-700">
                     <Check className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Approve</span>
                   </Button>
                 </TransactionReviewDialog>
                 <TransactionReviewDialog transaction={tx} action="rejected" onReviewed={fetchTransactions}>
-                  <Button size="sm" variant="outline" aria-label="Reject" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-red-500/30 bg-red-500/20 text-red-400 hover:bg-red-500/30 hover:text-red-300">
+                  <Button size="sm" variant="outline" aria-label="Reject" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-red-500/30 bg-red-500/20 text-red-700 hover:bg-red-500/30 hover:text-red-700">
                     <X className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Reject</span>
                   </Button>
                 </TransactionReviewDialog>

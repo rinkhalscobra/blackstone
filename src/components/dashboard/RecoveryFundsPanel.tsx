@@ -57,10 +57,10 @@ const statusIndex = (status: string) => Math.max(0, STATUS_OPTIONS.findIndex((op
 const statusOption = (status: string) => STATUS_OPTIONS.find((option) => option.value === status) || STATUS_OPTIONS[0];
 
 const statusClass: Record<FundStatus, string> = {
-  located: 'border-blue-500/25 bg-blue-500/10 text-blue-300',
-  verification_pending: 'border-amber-500/25 bg-amber-500/10 text-amber-300',
-  recovery_pending: 'border-violet-500/25 bg-violet-500/10 text-violet-300',
-  available: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
+  located: 'border-blue-500/25 bg-blue-500/10 text-blue-700',
+  verification_pending: 'border-amber-500/25 bg-amber-500/10 text-amber-700',
+  recovery_pending: 'border-violet-500/25 bg-violet-500/10 text-violet-700',
+  available: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700',
 };
 
 const getErrorMessage = (error: unknown) => {
@@ -230,7 +230,7 @@ export const RecoveryFundsPanel = ({
       <CardHeader className="border-b border-border/70">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-400 ring-1 ring-emerald-500/25">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-700 ring-1 ring-emerald-500/25">
               <BadgeDollarSign className="h-5 w-5" />
             </div>
             <div>
@@ -264,14 +264,14 @@ export const RecoveryFundsPanel = ({
       <CardContent className="space-y-5 p-5 sm:p-6">
         {casePhase !== 'completed' ? (
           <div className="flex gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
-            <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+            <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
             <div><p className="font-medium">Available after investigation</p><p className="mt-1 text-sm text-muted-foreground">Complete and publish the global search before recording located funds.</p></div>
           </div>
         ) : loading ? (
           <div className="flex items-center justify-center py-10 text-muted-foreground"><Loader2 className="mr-2 h-5 w-5 animate-spin" />Loading recovery funds...</div>
         ) : funds.length === 0 ? (
           <div className="flex gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
-            <SearchCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+            <SearchCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
             <div><p className="font-medium">Fund allocation pending</p><p className="mt-1 text-sm text-muted-foreground">The investigation is complete. Located amounts are awaiting final analyst allocation.</p></div>
           </div>
         ) : (
@@ -309,7 +309,7 @@ export const RecoveryFundsPanel = ({
                       )}
                     </div>
                     <div className="mt-4"><FundProgress status={fund.status} /></div>
-                    <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">{fund.status === 'available' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> : <Clock3 className="h-3.5 w-3.5" />} {option.description}</div>
+                    <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">{fund.status === 'available' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" /> : <Clock3 className="h-3.5 w-3.5" />} {option.description}</div>
                   </div>
                 );
               })}

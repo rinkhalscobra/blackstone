@@ -19,12 +19,12 @@ const ShowcaseNav = () => (
     className="sticky top-0 z-50 w-full px-3 pt-3"
   >
     <nav
-      className="w-full rounded-2xl border border-white/10 bg-black/90 px-4 py-3 shadow-[0_16px_50px_-28px_rgba(0,0,0,0.9)] backdrop-blur-xl flex items-center justify-between"
+      className="w-full rounded-2xl border border-border bg-muted px-4 py-3 shadow-card backdrop-blur-xl flex items-center justify-between"
       aria-label="Main navigation"
     >
       <Logo size="md" />
 
-      <div className="hidden md:flex items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.025] p-1">
+      <div className="hidden md:flex items-center gap-1 rounded-xl border border-border bg-muted p-1">
         {links.map(({ label, target }, i) => (
           <motion.a
             key={target}
@@ -32,7 +32,7 @@ const ShowcaseNav = () => (
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.05, duration: 0.5 }}
-            className="rounded-lg px-3 py-2 text-white/60 text-sm font-medium hover:bg-white/[0.06] hover:text-white transition-colors"
+            className="rounded-lg px-3 py-2 text-muted-foreground text-sm font-medium hover:bg-muted hover:text-foreground transition-colors"
           >
             {label}
           </motion.a>
@@ -44,7 +44,7 @@ const ShowcaseNav = () => (
       </div>
 
       <button
-        className="md:hidden w-10 h-10 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-white"
+        className="md:hidden w-10 h-10 rounded-full border border-border bg-muted flex items-center justify-center text-foreground"
         aria-label="Menu"
       >
         <Menu className="w-4 h-4" />

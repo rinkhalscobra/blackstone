@@ -32,9 +32,9 @@ const Exchanges = () => {
       />
       <section className="public-section !pt-0">
         <div className="public-surface">
-          <div className="flex items-center gap-4 border-b border-white/10 p-5">
+          <div className="flex items-center gap-4 border-b border-border p-5">
             <label className="flex min-w-0 flex-1 items-center gap-3">
-              <Search className="h-4 w-4 shrink-0 text-neutral-400" />
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="sr-only">{p('search')}</span>
               <input
                 value={search}
@@ -56,7 +56,7 @@ const Exchanges = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-neutral-500">
+                <tr className="border-b border-border text-muted-foreground">
                   <th scope="col" className="px-5 py-4 font-medium">
                     {t('crypto.name')}
                   </th>
@@ -67,21 +67,21 @@ const Exchanges = () => {
               </thead>
               <tbody>
                 {entries.map((item) => (
-                  <tr key={`${item.code}-${item.name}`} className="border-b border-white/5">
+                  <tr key={`${item.code}-${item.name}`} className="border-b border-border">
                     <td className="px-5 py-4 font-medium">{item.name}</td>
-                    <td className="px-5 py-4 text-neutral-400">{item.code}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{item.code}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           {entries.length === 0 && (
-            <p role="status" className="p-6 text-sm text-neutral-400">
+            <p role="status" className="p-6 text-sm text-muted-foreground">
               {isFetching ? t('crypto.loading') : data.length > 0 ? p('emptySearch') : p('unavailable')}
             </p>
           )}
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-neutral-500">{p('directoryNote')}</p>
+        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{p('directoryNote')}</p>
       </section>
     </PublicLayout>
   );

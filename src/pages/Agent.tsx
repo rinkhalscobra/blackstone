@@ -106,10 +106,10 @@ const Agent = () => {
   const customerPagination = useClientPagination(filteredCustomers, `${deferredSearchTerm}:${statusFilter}`);
 
   const statusColors: Record<string, string> = {
-    active: 'bg-green-500/20 text-green-400',
+    active: 'bg-green-500/20 text-green-700',
     inactive: 'bg-gray-500/20 text-gray-400',
-    invalid_language: 'bg-amber-500/20 text-amber-400',
-    suspended: 'bg-red-500/20 text-red-400'
+    invalid_language: 'bg-amber-500/20 text-amber-700',
+    suspended: 'bg-red-500/20 text-red-700'
   };
 
   const handleRefresh = async () => {
@@ -145,7 +145,7 @@ const Agent = () => {
         <Card className="bg-card border-border">
           <CardContent className="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
             <div className="p-2 sm:p-3 bg-green-500/20 rounded-lg">
-              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-green-700" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-bold">{customers.filter(c => c.status === 'active').length}</p>
@@ -156,7 +156,7 @@ const Agent = () => {
         <Card className="bg-card border-border">
           <CardContent className="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
             <div className="p-2 sm:p-3 bg-yellow-500/20 rounded-lg">
-              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-400" />
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-700" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-bold">{customers.filter(c => c.status === 'inactive').length}</p>
@@ -167,7 +167,7 @@ const Agent = () => {
         <Card className="bg-card border-border">
           <CardContent className="p-3 sm:p-4 flex items-center gap-3 sm:gap-4">
             <div className="p-2 sm:p-3 bg-red-500/20 rounded-lg">
-              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-red-400" />
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-red-700" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-bold">{customers.filter(c => c.status === 'suspended').length}</p>

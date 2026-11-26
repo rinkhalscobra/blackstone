@@ -44,7 +44,7 @@ export const LogoMark = ({ className = "w-8 h-8" }: { className?: string }) => (
 
 export const AppleButton = ({ label = "Start your case", full = false }: { label?: string; full?: boolean }) => (
   <button
-    className={`group inline-flex items-center justify-center gap-2 rounded-full bg-white text-black font-medium text-sm px-5 py-3 transition-all hover:bg-white/90 active:scale-[0.98] ${full ? "w-full" : ""}`}
+    className={`group inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground font-medium text-sm px-5 py-3 transition-all hover:bg-primary/90 active:scale-[0.98] ${full ? "w-full" : ""}`}
   >
     <ShieldCheck className="w-4 h-4" />
     <span>{label}</span>
@@ -53,11 +53,11 @@ export const AppleButton = ({ label = "Start your case", full = false }: { label
 );
 
 export const SectionEyebrow = ({ label, tag }: { label: string; tag?: string }) => (
-  <div className="inline-flex items-center gap-3 text-xs uppercase tracking-widest text-white/50">
-    <span className="w-1.5 h-1.5 rounded-full bg-white/70" />
+  <div className="inline-flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
+    <span className="w-1.5 h-1.5 rounded-full bg-muted" />
     <span>{label}</span>
     {tag && (
-      <span className="px-2 py-0.5 rounded-full border border-white/10 text-white/50 normal-case tracking-normal">
+      <span className="px-2 py-0.5 rounded-full border border-border text-muted-foreground normal-case tracking-normal">
         {tag}
       </span>
     )}
@@ -66,7 +66,7 @@ export const SectionEyebrow = ({ label, tag }: { label: string; tag?: string }) 
 
 export const gradientStyle: React.CSSProperties = {
   backgroundImage:
-    "linear-gradient(to right, #737373 0%, #d4d4d4 15%, #ffffff 35%, #a3a3a3 50%, #ffffff 65%, #d4d4d4 85%, #737373 100%)",
+    "var(--gradient-shiny)",
   backgroundSize: "200% auto",
   WebkitBackgroundClip: "text",
   backgroundClip: "text",

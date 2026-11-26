@@ -42,7 +42,7 @@ export const PublicMarketChart = () => {
             aria-label={t('crypto.name')}
             value={symbol}
             onChange={(event) => setSymbol(event.target.value)}
-            className="rounded-lg border border-white/15 bg-[#111b14] px-3 py-2 text-sm"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
           >
             {TOP_CRYPTO_SYMBOLS.map((code) => (
               <option key={code} value={code}>
@@ -54,7 +54,7 @@ export const PublicMarketChart = () => {
             aria-label={p('market')}
             value={interval}
             onChange={(event) => setInterval(event.target.value)}
-            className="rounded-lg border border-white/15 bg-[#111b14] px-3 py-2 text-sm"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
           >
             <option value="1h">1H</option>
             <option value="4h">4H</option>
@@ -67,7 +67,7 @@ export const PublicMarketChart = () => {
         {points.length === 0 ? (
           <div
             role="status"
-            className="flex h-full items-center justify-center border-y border-dashed border-white/10 p-5 text-center text-sm text-neutral-500"
+            className="flex h-full items-center justify-center border-y border-dashed border-border p-5 text-center text-sm text-muted-foreground"
           >
             {isFetching ? t('crypto.loading') : p('unavailable')}
           </div>
@@ -76,13 +76,13 @@ export const PublicMarketChart = () => {
             <AreaChart data={points} margin={{ top: 10, right: 0, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a7d9b9" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#a7d9b9" stopOpacity={0} />
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.18} />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
                 dataKey="date"
-                tick={{ fill: '#7f9286', fontSize: 10 }}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 minTickGap={35}
@@ -91,17 +91,17 @@ export const PublicMarketChart = () => {
               <YAxis hide domain={['auto', 'auto']} />
               <Tooltip
                 contentStyle={{
-                  background: '#101a13',
-                  border: '1px solid #3b5042',
+                  background: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
                   borderRadius: 8,
-                  color: '#eef4f0',
+                  color: 'hsl(var(--popover-foreground))',
                 }}
                 formatter={(value: number) => [price(value), t('crypto.price')]}
               />
               <Area
                 dataKey="price"
                 type="monotone"
-                stroke="#a7d9b9"
+                stroke="hsl(var(--primary))"
                 strokeWidth={2}
                 fill={`url(#${id})`}
                 isAnimationActive={false}

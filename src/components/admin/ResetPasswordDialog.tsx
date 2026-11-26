@@ -216,7 +216,7 @@ export default function ResetPasswordDialog({ userId, userEmail, onSuccess, chil
           </div>
 
           <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
-            <p className="text-xs text-yellow-600 dark:text-yellow-400">
+            <p className="text-xs text-yellow-600 dark:text-yellow-700">
               {t('customerDetail.resetApprovalNote')}
             </p>
           </div>

@@ -148,7 +148,7 @@ export const TransactionReviewDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <div className={cn("mb-2 flex h-11 w-11 items-center justify-center rounded-full", isApproval ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400")}>
+          <div className={cn("mb-2 flex h-11 w-11 items-center justify-center rounded-full", isApproval ? "bg-green-500/10 text-green-700" : "bg-red-500/10 text-red-700")}>
             {isApproval ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}
           </div>
           <DialogTitle>{isApproval ? "Approve" : "Reject"} {transaction.type} request</DialogTitle>
@@ -180,7 +180,7 @@ export const TransactionReviewDialog = ({
           <Button
             onClick={handleReview}
             disabled={submitting}
-            className={cn(isApproval ? "bg-green-600 text-white hover:bg-green-500" : "bg-red-600 text-white hover:bg-red-500")}
+            className={cn(isApproval ? "bg-green-600 text-foreground hover:bg-green-500" : "bg-red-600 text-foreground hover:bg-red-500")}
           >
             {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isApproval ? <Check className="mr-2 h-4 w-4" /> : <X className="mr-2 h-4 w-4" />}
             Confirm {isApproval ? "approval" : "rejection"}

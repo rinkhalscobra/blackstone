@@ -272,7 +272,7 @@ export const DepositForm = () => {
     if (!selectedSetting) {
       return (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-          <div className="flex items-center gap-2 font-medium text-amber-400"><AlertCircle className="h-4 w-4" /> Method not yet configured</div>
+          <div className="flex items-center gap-2 font-medium text-amber-700"><AlertCircle className="h-4 w-4" /> Method not yet configured</div>
           <p className="mt-1 text-muted-foreground">Your account manager must assign the payment details for this method before you can use it.</p>
         </div>
       );

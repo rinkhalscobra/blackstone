@@ -166,14 +166,14 @@ const Auth = () => {
           <p className="public-eyebrow">Crest Financial</p>
           <h1 className="public-page-title mt-5">{p('authTitle')}</h1>
           <p className="public-description mt-5">{p('authIntro')}</p>
-          <div className="mt-8 grid gap-4 border-t border-white/10 pt-6">
+          <div className="mt-8 grid gap-4 border-t border-border pt-6">
             {[
               { label: t('nav.myCase'), icon: FileText },
               { label: t('nav.messages'), icon: MessageSquare },
               { label: t('nav.wallet'), icon: Wallet },
             ].map((item) => (
-              <div key={item.label} className="flex items-center gap-3 text-sm text-neutral-300">
-                <item.icon className="h-5 w-5 text-[#a6cbb5]" />
+              <div key={item.label} className="flex items-center gap-3 text-sm text-muted-foreground">
+                <item.icon className="h-5 w-5 text-primary" />
                 {item.label}
               </div>
             ))}

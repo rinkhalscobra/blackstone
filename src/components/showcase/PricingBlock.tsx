@@ -75,7 +75,7 @@ const PricingBlock = () => {
               {p.features.map((f) => (
                 <li key={f}>
                   <span className="c3-check">
-                    <Check className="w-3.5 h-3.5 text-white" />
+                    <Check className="w-3.5 h-3.5 text-foreground" />
                   </span>
                   <span>{f}</span>
                 </li>

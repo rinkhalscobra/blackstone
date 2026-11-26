@@ -2,63 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
- * Crest Financial global design system — inherits the /showcase language.
- * All colors MUST be HSL. Tokens drive shadcn + tailwind.
- * ============================================================ */
+/* Shared light theme for public pages, customer accounts, and staff tools. */
 
 @layer base {
   :root {
-    /* Crest Financial monochrome palette */
-    --background: 0 0% 4%;
-    --foreground: 0 0% 96%;
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 156 24% 13%;
 
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 100%;
+    --card-foreground: 156 24% 13%;
 
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 156 24% 13%;
 
-    --primary: 0 0% 94%;
-    --primary-foreground: 0 0% 5%;
+    --primary: 156 40% 23%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 150 18% 96%;
+    --secondary-foreground: 156 30% 22%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 66%;
+    --muted: 150 12% 96%;
+    --muted-foreground: 150 7% 40%;
 
-    --accent: 0 0% 88%;
-    --accent-foreground: 0 0% 5%;
+    --accent: 150 24% 94%;
+    --accent-foreground: 156 40% 23%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 44%;
     --destructive-foreground: 0 0% 98%;
 
-    --success: 142 71% 45%;
+    --success: 152 69% 28%;
     --success-foreground: 0 0% 98%;
 
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 0 0% 82%;
+    --border: 150 12% 87%;
+    --input: 150 10% 78%;
+    --ring: 156 40% 32%;
 
     --radius: 0.75rem;
 
-    /* Legacy accent token, now mapped to silver */
-    --gold: 0 0% 76%;
-    --gold-foreground: 0 0% 5%;
+    --gold: 39 72% 33%;
+    --gold-foreground: 0 0% 100%;
 
     /* Gradients / shadows */
-    --glow-primary: 0 0% 100%;
-    --gradient-hero: linear-gradient(135deg, hsl(0 0% 2%) 0%, hsl(0 0% 9%) 50%, hsl(0 0% 2%) 100%);
+    --glow-primary: 156 40% 23%;
+    --gradient-hero: linear-gradient(135deg, #ffffff 0%, #f4f8f5 100%);
     --gradient-shiny: linear-gradient(
       to right,
-      #737373 0%, #d4d4d4 15%, #ffffff 35%, #a3a3a3 50%,
-      #ffffff 65%, #d4d4d4 85%, #737373 100%
+      #1f523d 0%, #396b51 35%, #79581b 65%, #1f523d 100%
     );
-    --shadow-glow: 0 0 80px hsl(0 0% 100% / 0.12);
-    --shadow-glow-gold: 0 0 60px hsl(0 0% 100% / 0.1);
-    --shadow-card: 0 4px 20px hsl(0 0% 0% / 0.55);
-    --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.5), inset 0 1px 1px hsl(0 0% 100% / 0.06);
+    --shadow-glow: 0 8px 32px hsl(156 30% 18% / 0.08);
+    --shadow-glow-gold: 0 8px 24px hsl(39 50% 30% / 0.08);
+    --shadow-card: 0 2px 8px hsl(156 30% 18% / 0.04), 0 12px 28px hsl(156 30% 18% / 0.04);
+    --shadow-glass: 0 4px 24px hsl(156 30% 18% / 0.06);
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 156 24% 13%;
+    --sidebar-primary: 156 40% 23%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 24% 94%;
+    --sidebar-accent-foreground: 156 40% 23%;
+    --sidebar-border: 150 12% 87%;
+    --sidebar-ring: 156 40% 32%;
   }
 }
 
@@ -72,30 +75,24 @@
     -webkit-font-smoothing: antialiased;
   }
 
-    body {
+  body {
     @apply bg-background text-foreground;
-    background-image:
-      radial-gradient(1200px 600px at 15% -10%, hsl(0 0% 100% / 0.045), transparent 60%),
-      radial-gradient(900px 500px at 90% 10%, hsl(0 0% 100% / 0.025), transparent 60%),
-      linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 2%) 100%);
-    background-attachment: fixed;
+    line-height: 1.6;
   }
 
   ::selection {
-    background: hsl(0 0% 100% / 0.3);
+    background: hsl(var(--primary) / 0.16);
+    color: hsl(var(--foreground));
   }
 }
 
 @layer components {
-  /* Auto-glass for every shadcn Card so all dashboards inherit the look
-     without touching a single component file. */
+  /* Consistent, opaque surfaces keep tables and forms readable. */
   .rounded-lg.border.bg-card,
   [data-slot="card"] {
-    background: linear-gradient(135deg, hsl(0 0% 8% / 0.78), hsl(0 0% 5% / 0.62));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-color: hsl(0 0% 100% / 0.06);
-    box-shadow: var(--shadow-glass);
+    background: hsl(var(--card));
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-card);
   }
 
   /* Radix Dialog / Sheet / Popover surfaces — pick up the same treatment */
@@ -150,20 +147,18 @@
     animation: shiny 8s linear infinite;
   }
 
-  /* Liquid glass surface */
+  /* Legacy surface name retained for existing dashboard components. */
   .liquid-glass {
-    background: linear-gradient(135deg, hsl(0 0% 100% / 0.04), hsl(0 0% 100% / 0.01));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid hsl(0 0% 100% / 0.08);
-    box-shadow: var(--shadow-glass);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-card);
   }
 
   .gold-ring {
-    box-shadow: 0 0 0 1px hsl(0 0% 100% / 0.28), var(--shadow-glow-gold);
+    box-shadow: 0 0 0 1px hsl(var(--gold) / 0.28), var(--shadow-glow-gold);
   }
 
-  /* Slim dashboard scrollbar that blends into the dark shell. */
+  /* Slim dashboard scrollbar. */
   .themed-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.28) transparent;

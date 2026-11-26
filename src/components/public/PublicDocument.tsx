@@ -32,18 +32,18 @@ export const PublicDocument = ({
               <a
                 key={index}
                 href={`#document-${index}`}
-                className="block rounded-md py-2 text-sm text-neutral-400 hover:text-white"
+                className="block rounded-md py-2 text-sm text-muted-foreground hover:text-foreground"
               >
                 {section.title}
               </a>
             ))}
           </nav>
-          <div className="mt-5 border-t border-white/10 pt-5">
+          <div className="mt-5 border-t border-border pt-5">
             <PublicTextLink to="/contact">{t('nav.contact')}</PublicTextLink>
           </div>
         </aside>
         <article className="public-document min-w-0">
-          {updated && <p className="pb-5 text-xs text-neutral-500">{updated}</p>}
+          {updated && <p className="pb-5 text-xs text-muted-foreground">{updated}</p>}
           {sections.map((section, index) => (
             <section id={`document-${index}`} key={index}>
               <h2>{section.title}</h2>

@@ -4,7 +4,7 @@ const partners = ["Binance", "Coinbase", "Kraken", "Crypto.com", "Chainalysis", 
 
 const LogoCloud = () => (
   <section className="relative z-10 w-full px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-    <div className="text-center text-xs uppercase tracking-widest text-white/40">
+    <div className="text-center text-xs uppercase tracking-widest text-muted-foreground">
       Trusted by partners across the recovery ecosystem
     </div>
     <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-6">
@@ -15,7 +15,7 @@ const LogoCloud = () => (
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: i * 0.05, duration: 0.5 }}
-          className="text-sm font-semibold tracking-tight text-white/50 hover:text-white transition-colors text-center"
+          className="text-sm font-semibold tracking-tight text-muted-foreground hover:text-foreground transition-colors text-center"
         >
           {p}
         </motion.div>
