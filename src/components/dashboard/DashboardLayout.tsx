@@ -22,6 +22,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 import CryptoTicker from '@/components/CryptoTicker';
 import Logo from '@/components/Logo';
+import LanguageSelector from '@/components/LanguageSelector';
+import { IdentityVerificationBanner } from '@/components/dashboard/IdentityVerificationBanner';
 import { Backdrop } from '@/components/design/Backdrop';
 import { WindowChrome } from '@/components/dashboard/WindowChrome';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
@@ -73,7 +75,8 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <Logo size="md" linkTo="/dashboard" />
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 sm:gap-4">
+              <LanguageSelector />
               <Link to="/dashboard/notifications" className="relative">
                 <Button variant="ghost" size="icon">
                   <Bell className="h-5 w-5" />
@@ -178,6 +181,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </div>
 
               <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-5 xl:p-6">
+                <IdentityVerificationBanner />
                 {children}
               </main>
             </div>

@@ -479,6 +479,11 @@ export type Database = {
           first_name: string | null
           group_id: string | null
           id: string
+          identity_verification_status: string
+          identity_verification_requested_at: string | null
+          identity_verification_reviewed_at: string | null
+          identity_verification_reviewed_by: string | null
+          identity_verification_message: string | null
           is_archived: boolean
           is_super: boolean | null
           last_login: string | null
@@ -510,6 +515,11 @@ export type Database = {
           first_name?: string | null
           group_id?: string | null
           id: string
+          identity_verification_status?: string
+          identity_verification_requested_at?: string | null
+          identity_verification_reviewed_at?: string | null
+          identity_verification_reviewed_by?: string | null
+          identity_verification_message?: string | null
           is_archived?: boolean
           is_super?: boolean | null
           last_login?: string | null
@@ -541,6 +551,11 @@ export type Database = {
           first_name?: string | null
           group_id?: string | null
           id?: string
+          identity_verification_status?: string
+          identity_verification_requested_at?: string | null
+          identity_verification_reviewed_at?: string | null
+          identity_verification_reviewed_by?: string | null
+          identity_verification_message?: string | null
           is_archived?: boolean
           is_super?: boolean | null
           last_login?: string | null
@@ -858,6 +873,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      review_identity_verification: {
+        Args: { p_customer_id: string; p_status: string; p_expected_status: string; p_message?: string }
+        Returns: undefined
+      }
       adjust_fiat_balance: {
         Args: {
           p_adjustment_type: string

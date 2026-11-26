@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useIdentityVerificationContent } from '@/i18n/identityVerification';
 
 type ReviewAction = "approved" | "rejected";
 
@@ -69,6 +70,7 @@ export const TransactionReviewDialog = ({
 }) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const p = useIdentityVerificationContent();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -80,6 +82,12 @@ export const TransactionReviewDialog = ({
     const clientMessage = message.trim() || defaultMessage(transaction, action);
 
     try {
+      if (isApproval && transaction.type === 'withdraw') {
+        const { data: verification, error: verificationError } = await supabase.from('profiles')
+          .select('identity_verification_status').eq('id', transaction.customer_id).single();
+        if (verificationError) throw verificationError;
+        if (verification?.identity_verification_status !== 'verified') throw new Error(p('approvalBlocked'));
+      }
       const reviewFields = {
         status: action,
         processed_by: user.id,
@@ -180,7 +188,7 @@ export const TransactionReviewDialog = ({
           <Button
             onClick={handleReview}
             disabled={submitting}
-            className={cn(isApproval ? "bg-green-600 text-foreground hover:bg-green-500" : "bg-red-600 text-foreground hover:bg-red-500")}
+            className={cn(isApproval ? "bg-success text-success-foreground hover:bg-success/90" : "bg-destructive text-destructive-foreground hover:bg-destructive/90")}
           >
             {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isApproval ? <Check className="mr-2 h-4 w-4" /> : <X className="mr-2 h-4 w-4" />}
             Confirm {isApproval ? "approval" : "rejection"}

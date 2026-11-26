@@ -4,6 +4,7 @@ import { useAuth } from './useAuth';
 import type { Json } from '@/integrations/supabase/types';
 import { normalizeBalanceCurrency } from '@/lib/balances';
 import type { CryptoBalance, CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
+import type { IdentityVerificationFields } from '@/lib/identityVerification';
 
 interface CustomerBalance {
   id: string;
@@ -11,7 +12,7 @@ interface CustomerBalance {
   balance: number;
 }
 
-interface Profile {
+interface Profile extends IdentityVerificationFields {
   id: string;
   first_name: string | null;
   last_name: string | null;
@@ -84,7 +85,7 @@ const loadCustomerData = (userId: string): Promise<CustomerDataSnapshot> => {
       supabase.from('customer_balances').select('id, currency, balance').eq('customer_id', userId).order('currency'),
       supabase.from('portfolio_items').select('id, crypto_id, crypto_name, crypto_symbol, quantity, purchase_price').eq('user_id', userId).order('crypto_symbol'),
       supabase.from('crypto_balance_adjustments').select('id, adjustment_type, amount, balance_after, crypto_id, crypto_symbol, reason, created_at').eq('customer_id', userId).not('reason', 'is', null).order('created_at', { ascending: false }),
-      supabase.from('profiles').select('id, first_name, last_name, email, phone, preferred_currency, display_currency, case_number, status, case_phase, recovery_search_started_at, recovery_search_duration_minutes, recovery_search_scope, recovery_result_type, recovery_result_details, recovery_completed_at, assigned_to, created_at').eq('id', userId).single(),
+      supabase.from('profiles').select('id, first_name, last_name, email, phone, preferred_currency, display_currency, case_number, status, case_phase, recovery_search_started_at, recovery_search_duration_minutes, recovery_search_scope, recovery_result_type, recovery_result_details, recovery_completed_at, assigned_to, created_at, identity_verification_status, identity_verification_requested_at, identity_verification_reviewed_at, identity_verification_reviewed_by, identity_verification_message').eq('id', userId).single(),
       supabase.from('transaction_requests').select('id, type, amount, currency, method, status, created_at, notes, review_message').eq('customer_id', userId).order('created_at', { ascending: false }),
       supabase.from('case_timeline').select('id, event_type, title, description, created_at').eq('customer_id', userId).order('created_at', { ascending: false }),
       supabase.from('notifications').select('id, type, title, message, is_read, created_at').eq('user_id', userId).order('created_at', { ascending: false }),

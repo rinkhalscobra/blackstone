@@ -17,6 +17,8 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getCryptoPrices } from "@/services/cryptoApi";
 import { BALANCE_CURRENCIES, balanceForCurrency, normalizeBalanceCurrency } from "@/lib/balances";
+import { identityVerificationStatus } from "@/lib/identityVerification";
+import { useIdentityVerificationContent } from "@/i18n/identityVerification";
 
 type WithdrawMethod = "bank_transfer" | "crypto_wallet" | "wire_transfer";
 type DetailRecord = Record<string, string>;
@@ -44,7 +46,8 @@ type TransactionRequestInsert = Database["public"]["Tables"]["transaction_reques
 
 export const WithdrawForm = () => {
   const { user } = useAuth();
-  const { balances, profile } = useCustomerData();
+  const { balances, profile, refetch } = useCustomerData();
+  const p = useIdentityVerificationContent();
   const { toast } = useToast();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -200,7 +203,8 @@ export const WithdrawForm = () => {
       const { error } = await supabase.from("transaction_requests").insert(payload);
       if (error) throw error;
 
-      toast({ title: t("withdraw.requestSubmitted"), description: t("withdraw.requestPending") });
+      await refetch();
+      toast({ title: t("withdraw.requestSubmitted"), description: identityVerificationStatus(profile) === 'verified' ? t("withdraw.requestPending") : p('submitted') });
       navigate("/dashboard/transactions");
     } catch (error: unknown) {
       console.error("Error submitting withdrawal:", error);
@@ -228,6 +232,12 @@ export const WithdrawForm = () => {
         </div>
       </CardHeader>
       <CardContent>
+        {identityVerificationStatus(profile) === 'not_requested' && (
+          <div className="mb-6 flex items-start gap-3 rounded-lg border border-border bg-accent/50 p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            <div><h3 className="text-sm font-semibold">{p('title')}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p('intro')}</p></div>
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-end justify-between gap-3">

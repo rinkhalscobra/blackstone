@@ -88,6 +88,21 @@ describe('shared customer data', () => {
     expect(mock.removeChannel).not.toHaveBeenCalled();
   });
 
+  it('updates identity verification across dashboard consumers through the existing profile subscription', async () => {
+    const result = mount();
+    await flush();
+    const before = mock.from.mock.calls.length;
+    act(() => listeners.find(listener => listener.table === 'profiles')!.callback({
+      eventType: 'UPDATE', new: { id: 'customer-a', identity_verification_status: 'verified', identity_verification_message: 'Identity review completed.' },
+    }));
+    result.current.forEach(data => {
+      expect(data.profile?.identity_verification_status).toBe('verified');
+      expect(data.profile?.identity_verification_message).toBe('Identity review completed.');
+    });
+    expect(mock.from).toHaveBeenCalledTimes(before);
+    expect(mock.channel).toHaveBeenCalledTimes(1);
+  });
+
   it('retains data and subscriptions while navigating between dashboard routes', async () => {
     const result = renderHook(() => ({ data: useCustomerData(), navigate: useNavigate() }), children => (
       <MemoryRouter initialEntries={['/dashboard']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

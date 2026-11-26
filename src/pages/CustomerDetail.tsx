@@ -38,9 +38,11 @@ import { BALANCE_CURRENCIES, balanceForCurrency } from '@/lib/balances';
 import { RecoveryFundsPanel } from '@/components/dashboard/RecoveryFundsPanel';
 import AdjustCryptoBalanceDialog from '@/components/admin/AdjustCryptoBalanceDialog';
 import DeleteCryptoBalanceDialog from '@/components/admin/DeleteCryptoBalanceDialog';
+import { IdentityVerificationControl } from '@/components/admin/IdentityVerificationControl';
+import type { IdentityVerificationFields } from '@/lib/identityVerification';
 import { formatCryptoQuantity, type CryptoBalance, type CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
 
-interface CustomerProfile {
+interface CustomerProfile extends IdentityVerificationFields {
   id: string;
   email: string | null;
   first_name: string | null;
@@ -527,6 +529,8 @@ const CustomerDetailContent = (): JSX.Element => {
             <div><span className="text-muted-foreground">{t('admin.caseNumber')}:</span> <span className="font-medium">{customer.case_number || '-'}</span></div>
             <div><span className="text-muted-foreground">{t('admin.subscription')}:</span> <Badge variant="outline" className="ml-1">{customer.subscription || 'BASIC'}</Badge></div>
           </div>
+
+          <IdentityVerificationControl customerId={customerId!} profile={customer} onUpdated={fetchCustomerData} />
 
           <TabsContent value="balances" className="space-y-6">
             <Card className="bg-card border-border">
