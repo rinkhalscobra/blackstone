@@ -10,7 +10,7 @@ import { formatCurrency } from '@/lib/utils';
 import { BALANCE_CURRENCIES } from '@/lib/balances';
 
 const WalletPage = () => {
-  const { balances, transactions, isLoading } = useCustomerData();
+  const { balances, cryptoBalances, cryptoBalanceAdjustments, transactions, isLoading } = useCustomerData();
   const { t } = useLanguage();
 
   if (isLoading) {
@@ -44,10 +44,10 @@ const WalletPage = () => {
           <p className="text-muted-foreground">{t('wallet.subtitle')}</p>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <BalanceCard balances={balances} />
+        <BalanceCard balances={balances} cryptoBalances={cryptoBalances} cryptoBalanceAdjustments={cryptoBalanceAdjustments} />
 
+        {/* Secondary account activity */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
