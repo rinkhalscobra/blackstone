@@ -13,10 +13,10 @@ const messages = {
     'La prima richiesta di prelievo avvia una verifica manuale dell’identità. La verifica deve essere completata prima di approvare o elaborare un prelievo.',
   ],
   pendingDescription: [
-    'Your withdrawal is awaiting identity verification. Your case team is reviewing your account and will contact you if further information is needed. No withdrawal will be processed until verification is complete.',
-    'Votre retrait est en attente de vérification d’identité. Votre équipe examine votre compte et vous contactera si des informations sont nécessaires. Aucun retrait ne sera traité avant la fin de la vérification.',
-    'Ihre Auszahlung wartet auf die Identitätsprüfung. Ihr Betreuungsteam prüft Ihr Konto und meldet sich bei weiterem Informationsbedarf. Bis zum Abschluss wird keine Auszahlung bearbeitet.',
-    'Il prelievo è in attesa della verifica dell’identità. Il team sta esaminando il tuo account e ti contatterà se servono altre informazioni. Nessun prelievo verrà elaborato prima del completamento della verifica.',
+    'Account verification is required before withdrawal requests can be processed. To complete the verification process, please select the corresponding button on the right.',
+    'La vérification de votre compte est nécessaire avant le traitement de toute demande de retrait. Pour finaliser cette procédure, veuillez cliquer sur le bouton situé à droite.',
+    'Bevor Auszahlungsanträge bearbeitet werden können, ist eine Kontoverifizierung erforderlich. Um den Verifizierungsvorgang abzuschließen, klicken Sie bitte auf die entsprechende Schaltfläche rechts.',
+    'La verifica del conto è necessaria prima che le richieste di prelievo possano essere elaborate. Per completare la procedura di verifica, seleziona il pulsante corrispondente sulla destra.',
   ],
   verifiedDescription: [
     'Your case team has verified your identity. Withdrawal requests remain subject to a separate payment review and approval.',
