@@ -16,7 +16,7 @@ import { useAuth } from '@/hooks/useAuth';
 const DashboardIndex = () => {
   const navigate = useNavigate();
   const { role, isLoading: roleLoading, isStaff } = useUserRole();
-  const { balances, cryptoBalances, cryptoBalanceAdjustments, profile, transactions, isLoading, refetch } = useCustomerData();
+  const { cryptoBalances, cryptoBalanceAdjustments, profile, transactions, isLoading, refetch } = useCustomerData();
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -72,7 +72,7 @@ const DashboardIndex = () => {
         <div className="space-y-5 xl:space-y-6">
           <div className="min-w-0">
             <BalanceCard
-              balances={balances}
+              displayCurrency={profile?.preferred_currency || profile?.display_currency}
               cryptoBalances={cryptoBalances}
               cryptoBalanceAdjustments={cryptoBalanceAdjustments}
             />

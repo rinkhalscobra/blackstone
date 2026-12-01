@@ -1,21 +1,28 @@
-import { Wallet, ArrowUpRight, ArrowDownRight, Coins } from 'lucide-react';
+import { Wallet, ArrowUpRight, ArrowDownRight, Coins, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatCurrency } from '@/lib/utils';
-import { BALANCE_CURRENCIES, balanceForCurrency, type CurrencyBalance } from '@/lib/balances';
+import { BALANCE_CURRENCIES, normalizeBalanceCurrency } from '@/lib/balances';
 import { CurrencyIcon } from '@/components/dashboard/CurrencyIcon';
 import { formatCryptoQuantity, type CryptoBalance, type CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
+import { useCryptoValuation } from '@/hooks/useCryptoValuation';
+import { useCryptoValuationContent } from '@/i18n/cryptoValuation';
+import { cryptoValueInFiat } from '@/lib/cryptoValuation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface BalanceCardProps {
-  balances: CurrencyBalance[];
+  displayCurrency?: string;
   cryptoBalances?: CryptoBalance[];
   cryptoBalanceAdjustments?: CryptoBalanceAdjustment[];
 }
 
-export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjustments = [] }: BalanceCardProps) => {
+export const BalanceCard = ({ displayCurrency = 'EUR', cryptoBalances = [], cryptoBalanceAdjustments = [] }: BalanceCardProps) => {
   const { language, t } = useLanguage();
+  const p = useCryptoValuationContent();
+  const valuation = useCryptoValuation(cryptoBalances);
+  const currencyForEstimate = normalizeBalanceCurrency(displayCurrency);
 
   return (
     <Card className="h-full border-primary/20" data-primary-balances="crypto">
@@ -32,6 +39,7 @@ export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjust
               const latestDescription = cryptoBalanceAdjustments.find(
                 (adjustment) => adjustment.crypto_id.toLowerCase() === balance.crypto_id.toLowerCase(),
               )?.reason;
+              const estimatedValue = cryptoValueInFiat(balance, currencyForEstimate, valuation.rates);
 
               return (
                 <div key={balance.id} className="min-w-0 rounded-xl border border-primary/15 bg-accent/40 p-4 sm:p-5">
@@ -41,6 +49,9 @@ export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjust
                   </div>
                   <p className="break-words text-2xl font-semibold tracking-tight text-primary tabular-nums sm:text-3xl">
                     {formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol, language)}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground" data-crypto-fiat-value={balance.id}>
+                    {estimatedValue !== null ? `≈ ${formatCurrency(estimatedValue, currencyForEstimate, language)}` : valuation.isLoading ? p('loading') : p('unavailableValue')}
                   </p>
                   {latestDescription && (
                     <p className="mt-4 break-words border-t border-border/70 pt-3 text-sm leading-relaxed text-muted-foreground">
@@ -72,23 +83,33 @@ export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjust
             </Link>
           </Button>
         </div>
-        <section className="border-t border-border pt-4" aria-label={t('balance.fiatBalances')} data-fiat-balances>
-          <h3 className="flex items-center gap-2 py-1 text-sm font-medium text-muted-foreground">
-            <Wallet className="h-4 w-4" aria-hidden="true" />
-            {t('balance.fiatBalances')}
-          </h3>
+        <section className="border-t border-border pt-4" aria-label={p('title')} data-fiat-balances data-fiat-equivalents>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 py-1 text-sm font-medium text-foreground"><Wallet className="h-4 w-4" aria-hidden="true" />{p('title')}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{p('description')}</p>
+            </div>
+            <Button type="button" size="icon" variant="ghost" aria-label={p('refresh')} disabled={valuation.isFetching || !cryptoBalances.some(balance => Number(balance.quantity) > 0)} onClick={() => { void valuation.refresh(); }}>
+              <RefreshCw className={`h-4 w-4 ${valuation.isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+            </Button>
+          </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {BALANCE_CURRENCIES.map((currency) => (
-              <div key={currency} className="min-w-0 rounded-lg border border-border bg-background p-3">
+              <div key={currency} className="min-w-0 rounded-lg border border-border bg-background p-3" data-fiat-currency={currency}>
                 <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <CurrencyIcon currency={currency} /> {currency}
                 </div>
-                <p className="break-words font-medium text-foreground tabular-nums">
-                  {formatCurrency(balanceForCurrency(balances, currency), currency, language)}
-                </p>
+                <div className="break-words font-medium text-foreground tabular-nums" aria-live="polite" data-fiat-value>
+                  {valuation.totals[currency] !== null ? formatCurrency(valuation.totals[currency], currency, language)
+                    : valuation.isLoading ? <Skeleton className="h-6 w-28 max-w-full" aria-label={p('loading')} /> : p('unavailableValue')}
+                </div>
               </div>
             ))}
           </div>
+          {cryptoBalances.some(balance => Number(balance.quantity) > 0) && <div role="status" className="mt-3 space-y-1 text-xs text-muted-foreground">
+            <p>{valuation.isLoading ? p('loading') : valuation.hasUnavailableRates ? p('unavailable') : valuation.isUsingLastRates ? p('lastRates') : p('refreshInterval')}</p>
+            {valuation.updatedAt !== null && <p>{p('updated')} <time dateTime={new Date(valuation.updatedAt).toISOString()}>{new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(valuation.updatedAt))}</time></p>}
+          </div>}
         </section>
       </CardContent>
     </Card>
