@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useState } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import {
@@ -27,6 +28,7 @@ export const DeleteCryptoBalanceDialog = ({
   balance,
   onSuccess,
 }: DeleteCryptoBalanceDialogProps) => {
+  const { language, t } = useLanguage();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -42,15 +44,15 @@ export const DeleteCryptoBalanceDialog = ({
       if (error) throw error;
 
       toast({
-        title: `${balance.crypto_symbol.toUpperCase()} balance deleted`,
-        description: `${formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol)} was removed.`,
+        title: t('{symbol} balance deleted', { symbol: balance.crypto_symbol.toUpperCase() }),
+        description: t('{amount} was removed.', { amount: formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol, language) }),
       });
       setOpen(false);
       onSuccess();
     } catch (error: unknown) {
       toast({
-        title: 'Could not delete crypto balance',
-        description: error instanceof Error ? error.message : 'Please try again.',
+        title: t("Could not delete crypto balance"),
+        description: error instanceof Error ? error.message : t("Please try again."),
         variant: 'destructive',
       });
     } finally {
@@ -66,23 +68,21 @@ export const DeleteCryptoBalanceDialog = ({
           size="icon"
           variant="ghost"
           className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-          title={`Delete ${balance.crypto_symbol.toUpperCase()} balance`}
-          aria-label={`Delete ${balance.crypto_symbol.toUpperCase()} balance`}
+          title={t("Delete {symbol} balance?", { symbol: balance.crypto_symbol.toUpperCase() })}
+          aria-label={t("Delete {symbol} balance?", { symbol: balance.crypto_symbol.toUpperCase() })}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {balance.crypto_symbol.toUpperCase()} balance?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Delete {symbol} balance?", { symbol: balance.crypto_symbol.toUpperCase() })}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will remove the complete balance of{' '}
-            <strong>{formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol)}</strong>{' '}
-            from this customer. The deletion will remain visible in the adjustment history.
+            {t("This will remove {amount} from this customer. The deletion will remain visible in the adjustment history.", { amount: formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol, language) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={deleting}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -92,7 +92,7 @@ export const DeleteCryptoBalanceDialog = ({
             }}
           >
             {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
-            {deleting ? 'Deleting…' : 'Delete balance'}
+            {deleting ? t("Deleting…") : t("Delete balance")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

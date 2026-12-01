@@ -57,7 +57,7 @@ export const DeleteUserDialog = ({ userId, userName, onSuccess }: DeleteUserDial
 
       toast({
         title: t('admin.userDeleted'),
-        description: `${userName} has been permanently deleted.`,
+        description: t('{name} has been permanently deleted.', { name: userName }),
       });
       
       setOpen(false);
@@ -82,20 +82,19 @@ export const DeleteUserDialog = ({ userId, userName, onSuccess }: DeleteUserDial
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete User Permanently?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Delete User Permanently?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete <strong>{userName}</strong> and all their associated data. 
-            This action cannot be undone.
+            {t("This will permanently delete {name} and all their associated data. This action cannot be undone.", { name: userName })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleDelete}
             disabled={isDeleting}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {isDeleting ? 'Deleting...' : 'Delete Permanently'}
+            {isDeleting ? t("Deleting...") : t("Delete Permanently")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

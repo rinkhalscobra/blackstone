@@ -1,3 +1,5 @@
+import { dateLocales } from '@/i18n/dateLocales';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useState, useRef, useEffect } from 'react';
 import { Send, MessageCircle, Paperclip, File, Image, X, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +36,7 @@ const SingleAttachmentPreview = ({
   isOwn: boolean;
   getSignedUrl: (filePath: string) => Promise<string | null>;
 }) => {
+  const { t } = useLanguage();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
 
@@ -50,17 +53,13 @@ const SingleAttachmentPreview = ({
   if (isLoadingUrl) {
     return (
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="h-3 w-3 animate-spin" />
-        Loading...
-      </div>
+        <Loader2 className="h-3 w-3 animate-spin" />{t("Loading...")}</div>
     );
   }
 
   if (!signedUrl) {
     return (
-      <div className="mt-2 text-xs text-muted-foreground">
-        Failed to load attachment
-      </div>
+      <div className="mt-2 text-xs text-muted-foreground">{t("Failed to load attachment")}</div>
     );
   }
 
@@ -74,7 +73,7 @@ const SingleAttachmentPreview = ({
       >
         <img 
           src={signedUrl} 
-          alt={attachment.name || 'Attachment'}
+          alt={attachment.name || t("Attachment")}
           className="max-w-[200px] max-h-[200px] rounded-lg object-cover border border-border/50"
         />
       </a>
@@ -131,9 +130,11 @@ const AttachmentsPreview = ({
 export const ChatWindow = ({
   conversationId,
   recipientId,
-  recipientName = 'Support Agent',
+  recipientName: providedRecipientName,
   className,
 }: ChatWindowProps) => {
+  const { language, t } = useLanguage();
+  const recipientName = providedRecipientName ?? t('Support Agent');
   const { user } = useAuth();
   const { toast } = useToast();
   const { messages, isLoading, isUploading, uploadProgress, overallProgress, sendMessage, uploadAttachments, getSignedUrl } = useMessages(conversationId, recipientId);
@@ -157,8 +158,8 @@ export const ChatWindow = ({
     for (const file of files) {
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         toast({
-          title: 'File too large',
-          description: `${file.name} is larger than ${MAX_FILE_SIZE_MB}MB`,
+          title: t("File too large"),
+          description: t('{name} is larger than {size}MB', { name: file.name, size: MAX_FILE_SIZE_MB }),
           variant: 'destructive',
         });
         continue;
@@ -170,8 +171,8 @@ export const ChatWindow = ({
     const newTotal = pendingFiles.length + validFiles.length;
     if (newTotal > MAX_FILES) {
       toast({
-        title: 'Too many files',
-        description: `Maximum ${MAX_FILES} files allowed per message`,
+        title: t("Too many files"),
+        description: t('Maximum {count} files allowed per message', { count: MAX_FILES }),
         variant: 'destructive',
       });
       validFiles.splice(MAX_FILES - pendingFiles.length);
@@ -195,7 +196,7 @@ export const ChatWindow = ({
       let attachments: Attachment[] = [];
       if (pendingFiles.length > 0) {
         attachments = await uploadAttachments(pendingFiles);
-        if (attachments.length === 0) throw new Error('Failed to upload files');
+        if (attachments.length === 0) throw new Error(t("Failed to upload files"));
       }
       await sendMessage(newMessage, attachments.length > 0 ? attachments : undefined);
       setNewMessage('');
@@ -203,8 +204,8 @@ export const ChatWindow = ({
     } catch (error) {
       console.error('Failed to send message:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to send message. Please try again.',
+        title: t("Error"),
+        description: t("Failed to send message. Please try again."),
         variant: 'destructive',
       });
     } finally {
@@ -247,11 +248,9 @@ export const ChatWindow = ({
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
             <MessageCircle className="h-4 w-4 text-primary" />
           </div>
-          <span>Chat with {recipientName}</span>
+          <span>{t("Chat with")} {recipientName}</span>
           <span className="ml-auto flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Online
-          </span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />{t("Online")}</span>
         </CardTitle>
       </CardHeader>
 
@@ -261,10 +260,8 @@ export const ChatWindow = ({
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MessageCircle className="h-8 w-8 text-primary" />
             </div>
-            <h3 className="font-medium text-foreground mb-1">Start a conversation</h3>
-            <p className="text-sm text-muted-foreground max-w-xs">
-              Send a message or attach evidence documents. Your agent will respond as soon as possible.
-            </p>
+            <h3 className="font-medium text-foreground mb-1">{t("Start a conversation")}</h3>
+            <p className="text-sm text-muted-foreground max-w-xs">{t("Send a message or attach evidence documents. Your agent will respond as soon as possible.")}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -283,7 +280,7 @@ export const ChatWindow = ({
                       "text-xs",
                       isOwn ? "bg-primary text-primary-foreground" : "bg-muted"
                     )}>
-                      {isOwn ? 'You' : recipientName.charAt(0)}
+                      {isOwn ? t("You") : recipientName.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                   <div
@@ -306,7 +303,7 @@ export const ChatWindow = ({
                         isOwn ? "text-primary-foreground/70" : "text-muted-foreground"
                       )}
                     >
-                      {format(new Date(message.created_at), 'h:mm a')}
+                      {format(new Date(message.created_at), "p", { locale: dateLocales[language] })}
                     </p>
                   </div>
                 </div>
@@ -321,9 +318,7 @@ export const ChatWindow = ({
         {isUploading && uploadProgress.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                Uploading {uploadProgress.filter(p => p.status === 'complete').length}/{uploadProgress.length} files...
-              </span>
+              <span className="text-muted-foreground">{t("Uploading")}{uploadProgress.filter(p => p.status === 'complete').length}/{uploadProgress.length}{t("files...")}</span>
               <span className="text-muted-foreground">{overallProgress}%</span>
             </div>
             <Progress value={overallProgress} className="h-2" />
@@ -368,15 +363,14 @@ export const ChatWindow = ({
               </div>
             ))}
             <p className="text-xs text-muted-foreground">
-              {pendingFiles.length} file{pendingFiles.length > 1 ? 's' : ''} selected
-              {pendingFiles.length < MAX_FILES && ` (max ${MAX_FILES})`}
+              {pendingFiles.length} {t("file")}{pendingFiles.length > 1 ? 's' : ''}{"selected"}{pendingFiles.length < MAX_FILES && t(' (max {count})', { count: MAX_FILES })}
             </p>
           </div>
         )}
 
         <div className="flex gap-2">
           <input
-            type="file"
+            type={t("file")}
             ref={fileInputRef}
             onChange={handleFileSelect}
             className="hidden"
@@ -393,7 +387,7 @@ export const ChatWindow = ({
             <Paperclip className="h-4 w-4" />
           </Button>
           <Input
-            placeholder="Type your message..."
+            placeholder={t("Type your message...")}
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyPress}

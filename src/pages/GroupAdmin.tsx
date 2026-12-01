@@ -1,3 +1,4 @@
+import { roleLabel, statusLabel } from '@/i18n/labels';
 import { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
 import { CustomerPagination } from '@/components/CustomerPagination';
 import { useClientPagination } from '@/hooks/useClientPagination';
@@ -112,7 +113,7 @@ const GroupAdmin = () => {
   const { user } = useAuth();
   const userId = user?.id;
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   
   const { role, loading } = useRoleQuery();
   const isGroupAdmin = role === 'group_admin';
@@ -243,7 +244,7 @@ const GroupAdmin = () => {
 
             const enrichedSessions = sessions.map((s) => ({
               ...s,
-              user_name: staffUser ? `${staffUser.first_name || ''} ${staffUser.last_name || ''}`.trim() || staffUser.email || 'Unknown' : 'Unknown',
+              user_name: staffUser ? `${staffUser.first_name || ''} ${staffUser.last_name || ''}`.trim() || staffUser.email || null : null,
               user_role: staffRole?.role || 'user'
             }));
 
@@ -393,7 +394,7 @@ const GroupAdmin = () => {
         .eq('id', sessionId);
       
       if (error) throw error;
-      toast({ title: 'Session terminated', description: 'The session has been marked as inactive.' });
+      toast({ title: t("Session terminated"), description: t("The session has been marked as inactive.") });
       fetchData();
     } catch (error: any) {
       toast({ title: t('common.error'), description: error.message, variant: "destructive" });
@@ -497,8 +498,7 @@ const GroupAdmin = () => {
               <Globe className="w-4 h-4 mr-2" /> {t('admin.ipWhitelist')}
             </TabsTrigger>
             <TabsTrigger value="sessions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Activity className="w-4 h-4 mr-2" /> Sessions
-            </TabsTrigger>
+              <Activity className="w-4 h-4 mr-2" />{t("Sessions")}</TabsTrigger>
             <TabsTrigger value="password-resets" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Key className="w-4 h-4 mr-2" /> {t('admin.passwordResets')}
             </TabsTrigger>
@@ -514,7 +514,7 @@ const GroupAdmin = () => {
                 <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder={t('common.search') || 'Search clients...'}
+                    placeholder={t('common.search') || t("Search clients...")}
                     value={customerSearch}
                     onChange={(e) => setCustomerSearch(e.target.value)}
                     className="pl-9 h-9"
@@ -541,7 +541,7 @@ const GroupAdmin = () => {
                           </TableCell>
                           <TableCell className="text-muted-foreground hidden sm:table-cell">{u.email || 'N/A'}</TableCell>
                           <TableCell className="text-muted-foreground hidden md:table-cell">
-                            {u.last_login ? new Date(u.last_login).toLocaleString() : '-'}
+                            {u.last_login ? new Date(u.last_login).toLocaleString(language) : '-'}
                           </TableCell>
                           <TableCell>
                             <Select value={u.status || 'active'} onValueChange={(v) => handleStatusChange(u.id, v)}>
@@ -556,21 +556,21 @@ const GroupAdmin = () => {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex gap-2 justify-end">
-                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || 'User'}>
+                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || t("User")}>
                                 <Button size="sm" variant="outline"><Bell className="h-4 w-4" /></Button>
                               </CreateNotificationDialog>
                               <Button size="sm" variant="outline" onClick={() => navigate(`/customer/${u.id}`)}>{t('common.view')}</Button>
                               <Select value={getUserRole(u.id)} onValueChange={(v) => handleRoleChange(u.id, v)}>
                                 <SelectTrigger className="w-28 h-8"><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="user">User</SelectItem>
-                                  <SelectItem value="agent">Agent</SelectItem>
-                                  <SelectItem value="supervisor">Supervisor</SelectItem>
+                                  <SelectItem value="user">{t("User")}</SelectItem>
+                                  <SelectItem value="agent">{t("Agent")}</SelectItem>
+                                  <SelectItem value="supervisor">{t("Supervisor")}</SelectItem>
                                 </SelectContent>
                               </Select>
                               <DeleteUserDialog
                                 userId={u.id}
-                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'User'}
+                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || t("User")}
                                 onSuccess={fetchData}
                               />
 
@@ -635,17 +635,17 @@ const GroupAdmin = () => {
                           <TableCell className="font-medium">{u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : 'N/A'}</TableCell>
                           <TableCell className="text-muted-foreground hidden sm:table-cell">{u.username || '-'}</TableCell>
                           <TableCell className="text-muted-foreground hidden md:table-cell">{u.phone || '-'}</TableCell>
-                          <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{(u.status || 'active').toUpperCase()}</Badge></TableCell>
+                          <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{statusLabel(u.status || 'active', t)}</Badge></TableCell>
                           <TableCell>
                             <AgentClientsDialog
                               agentId={u.id}
-                              agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'Agent'}
+                              agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || t("Agent")}
                               count={assignedCountByAgent.get(u.id) || 0}
                             />
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex gap-2 justify-end">
-                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Agent'}>
+                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || t("Agent")}>
                                 <Button size="sm" variant="outline"><Bell className="h-4 w-4" /></Button>
                               </CreateNotificationDialog>
                               <EditStaffNameDialog
@@ -698,10 +698,10 @@ const GroupAdmin = () => {
                           <TableCell className="font-medium">{u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : 'N/A'}</TableCell>
                           <TableCell className="text-muted-foreground hidden sm:table-cell">{u.username || '-'}</TableCell>
                           <TableCell className="text-muted-foreground hidden md:table-cell">{u.phone || '-'}</TableCell>
-                          <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{(u.status || 'active').toUpperCase()}</Badge></TableCell>
+                          <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{statusLabel(u.status || 'active', t)}</Badge></TableCell>
                           <TableCell className="text-right">
                             <div className="flex gap-2 justify-end">
-                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Supervisor'}>
+                              <CreateNotificationDialog userId={u.id} userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || t("Supervisor")}>
                                 <Button size="sm" variant="outline"><Bell className="h-4 w-4" /></Button>
                               </CreateNotificationDialog>
                               <EditStaffNameDialog
@@ -759,7 +759,7 @@ const GroupAdmin = () => {
                               </Button>
                             </div>
                           </TableCell>
-                          <TableCell><Badge className={`${roleColors[p.role_type]} border`}>{p.role_type.toUpperCase()}</Badge></TableCell>
+                          <TableCell><Badge className={`${roleColors[p.role_type]} border`}>{roleLabel(p.role_type, t)}</Badge></TableCell>
                           <TableCell className="hidden sm:table-cell">{p.times_used}/{p.usage_limit || '∞'}</TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
@@ -836,50 +836,47 @@ const GroupAdmin = () => {
           <TabsContent value="sessions">
             <Card className="bg-card border-border">
               <CardHeader className="border-b border-border">
-                <CardTitle className="text-foreground flex items-center gap-2">
-                  Staff Sessions <Badge variant="secondary">{staffSessions.length}</Badge>
+                <CardTitle className="text-foreground flex items-center gap-2">{t("Staff Sessions")}<Badge variant="secondary">{staffSessions.length}</Badge>
                 </CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Monitor login activity for staff members in your group
-                </p>
+                <p className="text-sm text-muted-foreground mt-1">{t("Monitor login activity for staff members in your group")}</p>
               </CardHeader>
               <CardContent className="p-0">
                 {loadingSessions ? (
-                  <div className="py-8 text-center text-muted-foreground">Loading sessions...</div>
+                  <div className="py-8 text-center text-muted-foreground">{t("Loading sessions...")}</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow className="border-border">
-                          <TableHead>Staff Member</TableHead>
-                          <TableHead>Role</TableHead>
-                          <TableHead className="hidden sm:table-cell">IP Address</TableHead>
-                          <TableHead className="hidden md:table-cell">Login Time</TableHead>
-                          <TableHead>Status</TableHead>
+                          <TableHead>{t("Staff Member")}</TableHead>
+                          <TableHead>{t("Role")}</TableHead>
+                          <TableHead className="hidden sm:table-cell">{t("IP Address")}</TableHead>
+                          <TableHead className="hidden md:table-cell">{t("Login Time")}</TableHead>
+                          <TableHead>{t("Status")}</TableHead>
                           <TableHead className="text-right">{t('common.actions')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {staffSessions.map((session) => (
                           <TableRow key={session.id} className="border-border">
-                            <TableCell className="font-medium">{session.user_name}</TableCell>
+                            <TableCell className="font-medium">{session.user_name || t("Unknown")}</TableCell>
                             <TableCell>
                               <Badge className={`${roleColors[session.user_role || 'user']} border`}>
-                                {(session.user_role || 'user').toUpperCase()}
+                                {roleLabel(session.user_role || 'user', t)}
                               </Badge>
                             </TableCell>
                             <TableCell className="font-mono text-muted-foreground hidden sm:table-cell">
                               {session.login_ip || '-'}
                             </TableCell>
                             <TableCell className="text-muted-foreground hidden md:table-cell">
-                              {session.login_time ? new Date(session.login_time).toLocaleString() : '-'}
+                              {session.login_time ? new Date(session.login_time).toLocaleString(language) : '-'}
                             </TableCell>
                             <TableCell>
                               <Badge className={session.is_active 
                                 ? 'bg-green-500/20 text-green-700 border-green-500/30 border'
                                 : 'bg-gray-500/20 text-gray-400 border-gray-500/30 border'
                               }>
-                                {session.is_active ? 'ACTIVE' : 'ENDED'}
+                                {t(session.is_active ? "ACTIVE" : "ENDED")}
                               </Badge>
                             </TableCell>
                             <TableCell className="text-right">
@@ -892,16 +889,14 @@ const GroupAdmin = () => {
                                   </AlertDialogTrigger>
                                   <AlertDialogContent>
                                     <AlertDialogHeader>
-                                      <AlertDialogTitle>Terminate Session</AlertDialogTitle>
+                                      <AlertDialogTitle>{t("Terminate Session")}</AlertDialogTitle>
                                       <AlertDialogDescription>
-                                        Are you sure you want to terminate {session.user_name}'s session? They will need to log in again.
+                                        {t('Terminate the session for {name}? They will need to log in again.', { name: session.user_name || t("Unknown") })}
                                       </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleTerminateSession(session.id)}>
-                                        Terminate
-                                      </AlertDialogAction>
+                                      <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleTerminateSession(session.id)}>{t("Terminate")}</AlertDialogAction>
                                     </AlertDialogFooter>
                                   </AlertDialogContent>
                                 </AlertDialog>
@@ -911,9 +906,7 @@ const GroupAdmin = () => {
                         ))}
                         {staffSessions.length === 0 && (
                           <TableRow>
-                            <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                              No staff sessions found
-                            </TableCell>
+                            <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">{t("No staff sessions found")}</TableCell>
                           </TableRow>
                         )}
                       </TableBody>

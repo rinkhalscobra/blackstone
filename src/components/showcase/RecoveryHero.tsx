@@ -89,7 +89,7 @@ const RecoveryHero = () => {
         <figure className="public-editorial-image aspect-[16/10] min-h-72 lg:min-h-[440px]">
           <img
             src="/images/approach-investigation.jpg"
-            alt="Organized financial investigation records beside a transaction analysis workspace"
+            alt={t("Organized financial investigation records beside a transaction analysis workspace")}
             width="1672"
             height="941"
             className="absolute inset-0 h-full w-full object-cover object-center"

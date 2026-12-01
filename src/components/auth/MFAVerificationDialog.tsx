@@ -32,7 +32,7 @@ export const MFAVerificationDialog = ({
     if (code.length < 6) {
       toast({
         title: t('common.error'),
-        description: 'Please enter a valid code',
+        description: t("Please enter a valid code"),
         variant: 'destructive',
       });
       return;
@@ -51,21 +51,21 @@ export const MFAVerificationDialog = ({
         setCode('');
         if (data.usedBackupCode) {
           toast({
-            title: 'Backup code used',
-            description: `You have ${data.remainingBackupCodes} backup codes remaining`,
+            title: t("Backup code used"),
+            description: t('You have {count} backup codes remaining', { count: data.remainingBackupCodes }),
           });
         }
       } else {
         toast({
           title: t('common.error'),
-          description: data.error || 'Invalid verification code',
+          description: data.error || t("Invalid verification code"),
           variant: 'destructive',
         });
       }
     } catch (error: any) {
       toast({
         title: t('common.error'),
-        description: error.message || 'Failed to verify code',
+        description: error.message || t("Failed to verify code"),
         variant: 'destructive',
       });
     } finally {
@@ -85,16 +85,16 @@ export const MFAVerificationDialog = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
-            {t('auth.mfaRequired') || 'Two-Factor Authentication'}
+            {t('auth.mfaRequired') || t("Two-Factor Authentication")}
           </DialogTitle>
           <DialogDescription>
-            {t('auth.mfaDescription') || 'Enter the code from your authenticator app'}
+            {t('auth.mfaDescription') || t("Enter the code from your authenticator app")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>{t('auth.verificationCode') || 'Verification Code'}</Label>
+            <Label>{t('auth.verificationCode') || t("Verification Code")}</Label>
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
@@ -109,13 +109,13 @@ export const MFAVerificationDialog = ({
               }}
             />
             <p className="text-xs text-muted-foreground text-center">
-              {t('auth.backupCodeHint') || 'You can also use a backup code (format: XXXX-XXXX)'}
+              {t('auth.backupCodeHint') || t("You can also use a backup code (format: XXXX-XXXX)")}
             </p>
           </div>
 
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={handleCancel}>
-              {t('common.cancel') || 'Cancel'}
+              {t('common.cancel') || t("Cancel")}
             </Button>
             <Button 
               className="flex-1" 
@@ -123,7 +123,7 @@ export const MFAVerificationDialog = ({
               disabled={loading || code.length < 6}
             >
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {t('auth.verify') || 'Verify'}
+              {t('auth.verify') || t("Verify")}
             </Button>
           </div>
         </div>

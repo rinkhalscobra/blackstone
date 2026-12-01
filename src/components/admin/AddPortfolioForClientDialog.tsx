@@ -39,7 +39,7 @@ export const AddPortfolioForClientDialog = ({ customerId, onSuccess, children }:
   const [displayCurrency, setDisplayCurrency] = useState('USD');
   const [usdToDisplay, setUsdToDisplay] = useState<number | null>(1);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const selectedCrypto = ALLOWED_CRYPTOS.find(c => c.id === selectedCryptoId);
 
@@ -205,7 +205,7 @@ export const AddPortfolioForClientDialog = ({ customerId, onSuccess, children }:
                       <span className="text-muted-foreground">{t('portfolio.livePrice')}:</span>
                       <span className="font-medium">
                         {usdToDisplay
-                          ? `${formatCurrency(livePrice * usdToDisplay, displayCurrency)} / ${selectedCrypto?.symbol}`
+                          ? `${formatCurrency(livePrice * usdToDisplay, displayCurrency, language)} / ${selectedCrypto?.symbol}`
                           : t('portfolio.priceUnavailable')}
                       </span>
                     </div>
@@ -263,9 +263,9 @@ export const AddPortfolioForClientDialog = ({ customerId, onSuccess, children }:
               <p className="text-sm font-medium text-center mb-3">{t('portfolio.confirmCalculation')}</p>
               
               <div className="flex items-center justify-center gap-2 text-lg font-mono">
-                <span>{formatCurrency(parseFloat(amountEUR), displayCurrency)}</span>
+                <span>{formatCurrency(parseFloat(amountEUR), displayCurrency, language)}</span>
                 <span className="text-muted-foreground">÷</span>
-                <span>{formatCurrency(livePrice! * usdToDisplay!, displayCurrency)}/{selectedCrypto?.symbol}</span>
+                <span>{formatCurrency(livePrice! * usdToDisplay!, displayCurrency, language)}/{selectedCrypto?.symbol}</span>
               </div>
               
               <div className="flex items-center justify-center gap-2 text-xl font-bold text-primary">

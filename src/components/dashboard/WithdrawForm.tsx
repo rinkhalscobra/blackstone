@@ -50,7 +50,7 @@ export const WithdrawForm = () => {
   const p = useIdentityVerificationContent();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("");
   const [method, setMethod] = useState<WithdrawMethod>("bank_transfer");
@@ -64,9 +64,9 @@ export const WithdrawForm = () => {
   const [holdings, setHoldings] = useState<HoldingRow[]>([]);
 
   const withdrawMethods = [
-    { id: "bank_transfer" as const, label: t("withdraw.bankTransfer"), description: "Domestic bank account", icon: Building2 },
-    { id: "crypto_wallet" as const, label: t("withdraw.cryptoWallet"), description: "Blockchain wallet address", icon: Wallet },
-    { id: "wire_transfer" as const, label: t("withdraw.wireTransfer"), description: "International bank wire", icon: Send },
+    { id: "bank_transfer" as const, label: t("withdraw.bankTransfer"), description: t("Domestic bank account"), icon: Building2 },
+    { id: "crypto_wallet" as const, label: t("withdraw.cryptoWallet"), description: t("Blockchain wallet address"), icon: Wallet },
+    { id: "wire_transfer" as const, label: t("withdraw.wireTransfer"), description: t("International bank wire"), icon: Send },
   ];
 
   const balanceCurrency = currency || normalizeBalanceCurrency(profile?.preferred_currency || profile?.display_currency);
@@ -139,25 +139,25 @@ export const WithdrawForm = () => {
   };
 
   const validate = (): string | null => {
-    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) return "Enter a valid withdrawal amount.";
-    if (insufficientFunds) return "The requested amount exceeds your available cash balance.";
+    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) return t("Enter a valid withdrawal amount.");
+    if (insufficientFunds) return t("The requested amount exceeds your available cash balance.");
 
     if (method === "crypto_wallet") {
-      if (!Number.isFinite(requestedQty) || requestedQty <= 0) return "Enter a valid crypto quantity.";
-      if (insufficientCrypto) return `You only hold ${heldQty} ${selectedCrypto.symbol}.`;
-      if (!unitPrice) return "The current asset price is unavailable. Please wait and try again.";
-      if (!selectedDetails.network) return "Select the destination network.";
-      if (!selectedDetails.wallet_address?.trim() || selectedDetails.wallet_address.trim().length < 10) return "Enter a valid destination wallet address.";
-      if (selectedDetails.wallet_address.trim() !== selectedDetails.confirm_wallet_address?.trim()) return "The wallet addresses do not match.";
-      if (!selectedDetails.recipient_type) return "Select who controls the destination wallet.";
+      if (!Number.isFinite(requestedQty) || requestedQty <= 0) return t("Enter a valid crypto quantity.");
+      if (insufficientCrypto) return t('You only hold {quantity} {symbol}.', { quantity: heldQty.toLocaleString(language), symbol: selectedCrypto.symbol });
+      if (!unitPrice) return t("The current asset price is unavailable. Please wait and try again.");
+      if (!selectedDetails.network) return t("Select the destination network.");
+      if (!selectedDetails.wallet_address?.trim() || selectedDetails.wallet_address.trim().length < 10) return t("Enter a valid destination wallet address.");
+      if (selectedDetails.wallet_address.trim() !== selectedDetails.confirm_wallet_address?.trim()) return t("The wallet addresses do not match.");
+      if (!selectedDetails.recipient_type) return t("Select who controls the destination wallet.");
       return null;
     }
 
-    if (!selectedDetails.account_holder_name?.trim()) return "Enter the account holder's legal name.";
-    if (!selectedDetails.bank_name?.trim()) return "Enter the receiving bank name.";
-    if (!selectedDetails.bank_country?.trim()) return "Enter the receiving bank country.";
-    if (!selectedDetails.account_number?.trim() && !selectedDetails.iban?.trim()) return "Enter an account number or IBAN.";
-    if (method === "wire_transfer" && !selectedDetails.swift_bic?.trim()) return "Enter the receiving bank SWIFT / BIC code.";
+    if (!selectedDetails.account_holder_name?.trim()) return t("Enter the account holder's legal name.");
+    if (!selectedDetails.bank_name?.trim()) return t("Enter the receiving bank name.");
+    if (!selectedDetails.bank_country?.trim()) return t("Enter the receiving bank country.");
+    if (!selectedDetails.account_number?.trim() && !selectedDetails.iban?.trim()) return t("Enter an account number or IBAN.");
+    if (method === "wire_transfer" && !selectedDetails.swift_bic?.trim()) return t("Enter the receiving bank SWIFT / BIC code.");
     return null;
   };
 
@@ -167,7 +167,7 @@ export const WithdrawForm = () => {
 
     const validationError = validate();
     if (validationError) {
-      toast({ title: "Complete the withdrawal form", description: validationError, variant: "destructive" });
+      toast({ title: t("Complete the withdrawal form"), description: validationError, variant: "destructive" });
       return;
     }
 
@@ -227,7 +227,7 @@ export const WithdrawForm = () => {
           </div>
           <div>
             <CardTitle>{t("withdraw.title")}</CardTitle>
-            <CardDescription>{t("withdraw.availableBalance")}: {formatCurrency(availableBalance, balanceCurrency)}</CardDescription>
+            <CardDescription>{t("withdraw.availableBalance")}: {formatCurrency(availableBalance, balanceCurrency, language)}</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -241,10 +241,10 @@ export const WithdrawForm = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <Label htmlFor="amount">{method === "crypto_wallet" ? "Estimated value (USD)" : `Amount (${balanceCurrency})`}</Label>
+              <Label htmlFor="amount">{method === "crypto_wallet" ? t("Estimated value (USD)") : t('Amount ({currency})', { currency: balanceCurrency })}</Label>
               {method !== "crypto_wallet" && (
                 <div className="w-32 space-y-1">
-                  <Label className="text-xs text-muted-foreground">Balance</Label>
+                  <Label className="text-xs text-muted-foreground">{t("Balance")}</Label>
                   <Select value={balanceCurrency} onValueChange={(value) => { setCurrency(value); setAmount(""); }}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -273,9 +273,9 @@ export const WithdrawForm = () => {
                 required
               />
             </div>
-            {method === "crypto_wallet" && <p className="text-xs text-muted-foreground">Calculated from the selected quantity at the latest available USD market price.</p>}
+            {method === "crypto_wallet" && <p className="text-xs text-muted-foreground">{t("Calculated from the selected quantity at the latest available USD market price.")}</p>}
             {insufficientFunds && (
-              <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>The request exceeds your available balance of {formatCurrency(availableBalance, balanceCurrency)}.</AlertDescription></Alert>
+              <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>{t("The request exceeds your available balance of")} {formatCurrency(availableBalance, balanceCurrency, language)}.</AlertDescription></Alert>
             )}
           </div>
 
@@ -298,32 +298,32 @@ export const WithdrawForm = () => {
 
           {method === "bank_transfer" && (
             <section className="space-y-4 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title="Receiving bank account" description="Enter the beneficiary details exactly as they appear on the account." />
+              <SectionHeader title={t("Receiving bank account")} description={t("Enter the beneficiary details exactly as they appear on the account.")} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="bank-holder" label="Account holder name" value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder="Full legal name" autoComplete="name" required className="sm:col-span-2" />
-                <Field id="bank-name" label="Bank name" value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder="Receiving bank" required />
-                <Field id="bank-country" label="Bank country" value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder="Country" autoComplete="country-name" required />
-                <Field id="bank-account" label="Account number" value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder="Account number" />
-                <Field id="bank-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder="International Bank Account Number" mono />
-                <Field id="bank-routing" label="Routing / ABA / sort code" value={selectedDetails.routing_number} onChange={(value) => updateDetail("routing_number", value)} placeholder="Routing identifier" mono />
+                <Field id="bank-holder" label={t("Account holder name")} value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder={t("Full legal name")} autoComplete="name" required className="sm:col-span-2" />
+                <Field id="bank-name" label={t("Bank name")} value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder={t("Receiving bank")} required />
+                <Field id="bank-country" label={t("Bank country")} value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder={t("Country")} autoComplete="country-name" required />
+                <Field id="bank-account" label={t("Account number")} value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder={t("Account number")} />
+                <Field id="bank-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder={t("International Bank Account Number")} mono />
+                <Field id="bank-routing" label={t("Routing / ABA / sort code")} value={selectedDetails.routing_number} onChange={(value) => updateDetail("routing_number", value)} placeholder={t("Routing identifier")} mono />
                 <div className="space-y-2">
-                  <Label>Account type</Label>
+                  <Label>{t("Account type")}</Label>
                   <Select value={selectedDetails.account_type || ""} onValueChange={(value) => updateDetail("account_type", value)}>
-                    <SelectTrigger><SelectValue placeholder="Select account type" /></SelectTrigger>
-                    <SelectContent><SelectItem value="checking">Checking</SelectItem><SelectItem value="savings">Savings</SelectItem><SelectItem value="business">Business</SelectItem></SelectContent>
+                    <SelectTrigger><SelectValue placeholder={t("Select account type")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="checking">{t("Checking")}</SelectItem><SelectItem value="savings">{t("Savings")}</SelectItem><SelectItem value="business">{t("Business")}</SelectItem></SelectContent>
                   </Select>
                 </div>
-                <Field id="bank-address" label="Account holder address (optional)" value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder="Street, city, postal code, country" autoComplete="street-address" className="sm:col-span-2" />
+                <Field id="bank-address" label={t("Account holder address (optional)")} value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder={t("Street, city, postal code, country")} autoComplete="street-address" className="sm:col-span-2" />
               </div>
             </section>
           )}
 
           {method === "crypto_wallet" && (
             <section className="space-y-5 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title="Destination wallet" description="Network and address must match. Blockchain withdrawals cannot be reversed after processing." />
+              <SectionHeader title={t("Destination wallet")} description={t("Network and address must match. Blockchain withdrawals cannot be reversed after processing.")} />
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Asset</Label>
+                  <Label>{t("Asset")}</Label>
                   <Select value={cryptoId} onValueChange={setCryptoId}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -332,53 +332,53 @@ export const WithdrawForm = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="crypto-quantity">Quantity</Label>
+                  <Label htmlFor="crypto-quantity">{t("Quantity")}</Label>
                   <Input id="crypto-quantity" type="number" inputMode="decimal" step="0.00000001" min="0.00000001" max={heldQty || undefined} placeholder="0.00" value={quantity} onChange={(event) => setQuantity(event.target.value)} className={cn(insufficientCrypto && "border-destructive")} required />
-                  <p className="text-xs text-muted-foreground">Available: {heldQty} {selectedCrypto.symbol}</p>
+                  <p className="text-xs text-muted-foreground">{t("Available:")} {heldQty} {selectedCrypto.symbol}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label>Network</Label>
+                  <Label>{t("Network")}</Label>
                   <Select value={selectedDetails.network || ""} onValueChange={(value) => updateDetail("network", value)}>
-                    <SelectTrigger><SelectValue placeholder="Select network" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={t("Select network")} /></SelectTrigger>
                     <SelectContent>{selectedCrypto.networks.map((network) => <SelectItem key={network} value={network}>{network}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Destination type</Label>
+                  <Label>{t("Destination type")}</Label>
                   <Select value={selectedDetails.recipient_type || ""} onValueChange={(value) => updateDetail("recipient_type", value)}>
-                    <SelectTrigger><SelectValue placeholder="Who controls this wallet?" /></SelectTrigger>
-                    <SelectContent><SelectItem value="personal_wallet">My personal wallet</SelectItem><SelectItem value="exchange_account">My exchange account</SelectItem><SelectItem value="third_party_wallet">Third-party wallet</SelectItem></SelectContent>
+                    <SelectTrigger><SelectValue placeholder={t("Who controls this wallet?")} /></SelectTrigger>
+                    <SelectContent><SelectItem value="personal_wallet">{t("My personal wallet")}</SelectItem><SelectItem value="exchange_account">{t("My exchange account")}</SelectItem><SelectItem value="third_party_wallet">{t("Third-party wallet")}</SelectItem></SelectContent>
                   </Select>
                 </div>
-                <Field id="crypto-wallet" label="Wallet address" value={selectedDetails.wallet_address} onChange={(value) => updateDetail("wallet_address", value.trim())} placeholder="Paste the destination wallet address" mono required className="sm:col-span-2" />
-                <Field id="crypto-wallet-confirm" label="Confirm wallet address" value={selectedDetails.confirm_wallet_address} onChange={(value) => updateDetail("confirm_wallet_address", value.trim())} placeholder="Paste the address again" mono required className="sm:col-span-2" />
-                <Field id="crypto-label" label="Wallet / exchange label (optional)" value={selectedDetails.destination_label} onChange={(value) => updateDetail("destination_label", value)} placeholder="For example, Ledger or Coinbase" />
-                <Field id="crypto-memo" label="Memo / destination tag (if required)" value={selectedDetails.memo} onChange={(value) => updateDetail("memo", value)} placeholder="Memo or tag" mono />
+                <Field id="crypto-wallet" label={t("Wallet address")} value={selectedDetails.wallet_address} onChange={(value) => updateDetail("wallet_address", value.trim())} placeholder={t("Paste the destination wallet address")} mono required className="sm:col-span-2" />
+                <Field id="crypto-wallet-confirm" label={t("Confirm wallet address")} value={selectedDetails.confirm_wallet_address} onChange={(value) => updateDetail("confirm_wallet_address", value.trim())} placeholder={t("Paste the address again")} mono required className="sm:col-span-2" />
+                <Field id="crypto-label" label={t("Wallet / exchange label (optional)")} value={selectedDetails.destination_label} onChange={(value) => updateDetail("destination_label", value)} placeholder={t("For example, Ledger or Coinbase")} />
+                <Field id="crypto-memo" label={t("Memo / destination tag (if required)")} value={selectedDetails.memo} onChange={(value) => updateDetail("memo", value)} placeholder={t("Memo or tag")} mono />
               </div>
-              {insufficientCrypto && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>Insufficient {selectedCrypto.symbol} balance.</AlertDescription></Alert>}
+              {insufficientCrypto && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>{t("Insufficient {symbol} balance.", { symbol: selectedCrypto.symbol })}</AlertDescription></Alert>}
               <div className="flex gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                <p className="text-muted-foreground">Verify the network, full address, and any required memo before submitting. The request remains pending until reviewed by the case team.</p>
+                <p className="text-muted-foreground">{t("Verify the network, full address, and any required memo before submitting. The request remains pending until reviewed by the case team.")}</p>
               </div>
-              <p className="text-xs text-muted-foreground">{priceLoading ? "Loading market price..." : unitPrice > 0 ? `Reference price: ${formatCurrency(unitPrice, "USD")} per ${selectedCrypto.symbol}` : "Market price unavailable"}</p>
+              <p className="text-xs text-muted-foreground">{priceLoading ? t("Loading market price...") : unitPrice > 0 ? t("Reference price: {amount} per {symbol}", { amount: formatCurrency(unitPrice, "USD", language), symbol: selectedCrypto.symbol }) : t("Market price unavailable")}</p>
             </section>
           )}
 
           {method === "wire_transfer" && (
             <section className="space-y-4 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title="International wire instructions" description="Provide the complete beneficiary and receiving bank information." />
+              <SectionHeader title={t("International wire instructions")} description={t("Provide the complete beneficiary and receiving bank information.")} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="wire-holder" label="Beneficiary legal name" value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder="Full legal name or company" required className="sm:col-span-2" />
-                <Field id="wire-address" label="Beneficiary address (optional)" value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder="Street, city, postal code, country" className="sm:col-span-2" />
-                <Field id="wire-bank" label="Receiving bank" value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder="Bank name" required />
-                <Field id="wire-country" label="Bank country" value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder="Country" required />
-                <Field id="wire-account" label="Account number" value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder="Beneficiary account number" mono />
-                <Field id="wire-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder="International Bank Account Number" mono />
-                <Field id="wire-swift" label="SWIFT / BIC" value={selectedDetails.swift_bic} onChange={(value) => updateDetail("swift_bic", value.toUpperCase())} placeholder="8 or 11 characters" mono required />
-                <Field id="wire-bank-address" label="Bank address (optional)" value={selectedDetails.bank_address} onChange={(value) => updateDetail("bank_address", value)} placeholder="Branch address" />
-                <Field id="wire-intermediary" label="Intermediary bank (optional)" value={selectedDetails.intermediary_bank} onChange={(value) => updateDetail("intermediary_bank", value)} placeholder="Intermediary institution" />
-                <Field id="wire-intermediary-swift" label="Intermediary SWIFT / BIC (optional)" value={selectedDetails.intermediary_swift} onChange={(value) => updateDetail("intermediary_swift", value.toUpperCase())} placeholder="Intermediary code" mono />
-                <Field id="wire-reference" label="Payment reference (optional)" value={selectedDetails.reference} onChange={(value) => updateDetail("reference", value)} placeholder="Reference for the beneficiary" className="sm:col-span-2" />
+                <Field id="wire-holder" label={t("Beneficiary legal name")} value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder={t("Full legal name or company")} required className="sm:col-span-2" />
+                <Field id="wire-address" label={t("Beneficiary address (optional)")} value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder={t("Street, city, postal code, country")} className="sm:col-span-2" />
+                <Field id="wire-bank" label={t("Receiving bank")} value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder={t("Bank name")} required />
+                <Field id="wire-country" label={t("Bank country")} value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder={t("Country")} required />
+                <Field id="wire-account" label={t("Account number")} value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder={t("Beneficiary account number")} mono />
+                <Field id="wire-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder={t("International Bank Account Number")} mono />
+                <Field id="wire-swift" label="SWIFT / BIC" value={selectedDetails.swift_bic} onChange={(value) => updateDetail("swift_bic", value.toUpperCase())} placeholder={t("8 or 11 characters")} mono required />
+                <Field id="wire-bank-address" label={t("Bank address (optional)")} value={selectedDetails.bank_address} onChange={(value) => updateDetail("bank_address", value)} placeholder={t("Branch address")} />
+                <Field id="wire-intermediary" label={t("Intermediary bank (optional)")} value={selectedDetails.intermediary_bank} onChange={(value) => updateDetail("intermediary_bank", value)} placeholder={t("Intermediary institution")} />
+                <Field id="wire-intermediary-swift" label={t("Intermediary SWIFT / BIC (optional)")} value={selectedDetails.intermediary_swift} onChange={(value) => updateDetail("intermediary_swift", value.toUpperCase())} placeholder={t("Intermediary code")} mono />
+                <Field id="wire-reference" label={t("Payment reference (optional)")} value={selectedDetails.reference} onChange={(value) => updateDetail("reference", value)} placeholder={t("Reference for the beneficiary")} className="sm:col-span-2" />
               </div>
             </section>
           )}
@@ -389,8 +389,8 @@ export const WithdrawForm = () => {
           </div>
 
           <div className="rounded-lg border border-border bg-secondary/30 p-4">
-            <h4 className="font-medium text-foreground">Review and processing</h4>
-            <p className="mt-1 text-sm text-muted-foreground">Your request will be submitted with Pending status. Your case team will review the destination details and notify you when it is approved or rejected.</p>
+            <h4 className="font-medium text-foreground">{t("Review and processing")}</h4>
+            <p className="mt-1 text-sm text-muted-foreground">{t("Your request will be submitted with Pending status. Your case team will review the destination details and notify you when it is approved or rejected.")}</p>
           </div>
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row">

@@ -11,7 +11,7 @@ import { BALANCE_CURRENCIES } from '@/lib/balances';
 
 const WalletPage = () => {
   const { balances, cryptoBalances, cryptoBalanceAdjustments, transactions, isLoading } = useCustomerData();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   if (isLoading) {
     return (
@@ -59,7 +59,7 @@ const WalletPage = () => {
               <div className="space-y-1">
                 {BALANCE_CURRENCIES.map((currency) => (
                   <div key={currency} className="text-lg font-bold text-success">
-                    +{formatCurrency(totalsFor('deposit', currency), currency)}
+                    +{formatCurrency(totalsFor("deposit", currency), currency, language)}
                   </div>
                 ))}
               </div>
@@ -80,7 +80,7 @@ const WalletPage = () => {
               <div className="space-y-1">
                 {BALANCE_CURRENCIES.map((currency) => (
                   <div key={currency} className="text-lg font-bold text-destructive">
-                    -{formatCurrency(totalsFor('withdraw', currency), currency)}
+                    -{formatCurrency(totalsFor('withdraw', currency), currency, language)}
                   </div>
                 ))}
               </div>

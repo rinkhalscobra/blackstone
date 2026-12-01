@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useMemo, useState } from 'react';
 import { Bitcoin, Loader2, Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export const AdjustCryptoBalanceDialog = ({
   onSuccess,
   children,
 }: AdjustCryptoBalanceDialogProps) => {
+  const { language, t } = useLanguage();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -87,15 +89,15 @@ export const AdjustCryptoBalanceDialog = ({
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!customAssetIsValid) {
-      toast({ title: 'Enter a valid crypto symbol and name', variant: 'destructive' });
+      toast({ title: t("Enter a valid crypto symbol and name"), variant: 'destructive' });
       return;
     }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      toast({ title: 'Enter an amount greater than zero', variant: 'destructive' });
+      toast({ title: t("Enter an amount greater than zero"), variant: 'destructive' });
       return;
     }
     if (nextBalance < 0) {
-      toast({ title: `Insufficient ${asset.symbol} balance`, variant: 'destructive' });
+      toast({ title: t('Insufficient {symbol} balance.', { symbol: asset.symbol }), variant: 'destructive' });
       return;
     }
 
@@ -119,16 +121,16 @@ export const AdjustCryptoBalanceDialog = ({
       if (error) throw error;
 
       toast({
-        title: 'Crypto balance updated',
-        description: `${adjustmentType === 'credit' ? 'Added' : 'Deducted'} ${formatCryptoQuantity(numericAmount, asset.symbol)}`,
+        title: t("Crypto balance updated"),
+        description: `${adjustmentType === 'credit' ? t("Added") : t("Deducted")} ${formatCryptoQuantity(numericAmount, asset.symbol, language)}`,
       });
       setOpen(false);
       reset();
       onSuccess();
     } catch (error: unknown) {
       toast({
-        title: 'Could not update crypto balance',
-        description: error instanceof Error ? error.message : 'Please try again.',
+        title: t("Could not update crypto balance"),
+        description: error instanceof Error ? error.message : t("Please try again."),
         variant: 'destructive',
       });
     } finally {
@@ -142,24 +144,20 @@ export const AdjustCryptoBalanceDialog = ({
       <DialogContent className="bg-card border-border sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Bitcoin className="h-5 w-5 text-primary" />
-            Adjust crypto balance
-          </DialogTitle>
-          <DialogDescription>
-            Add or deduct the exact coin quantity. Every change is saved in the audit history.
-          </DialogDescription>
+            <Bitcoin className="h-5 w-5 text-primary" />{t("Adjust crypto balance")}</DialogTitle>
+          <DialogDescription>{t("Add or deduct the exact coin quantity. Every change is saved in the audit history.")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="crypto-asset">Cryptocurrency</Label>
+            <Label htmlFor="crypto-asset">{t("Cryptocurrency")}</Label>
             <Select value={assetId} onValueChange={setAssetId}>
               <SelectTrigger id="crypto-asset"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {assetOptions.map((item) => (
                   <SelectItem key={item.id} value={item.id}>{item.name} ({item.symbol})</SelectItem>
                 ))}
-                <SelectItem value={CUSTOM_ASSET}>Other cryptocurrency…</SelectItem>
+                <SelectItem value={CUSTOM_ASSET}>{t("Other cryptocurrency…")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -167,22 +165,22 @@ export const AdjustCryptoBalanceDialog = ({
           {assetId === CUSTOM_ASSET && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="crypto-symbol">Symbol</Label>
+                <Label htmlFor="crypto-symbol">{t("Symbol")}</Label>
                 <Input
                   id="crypto-symbol"
                   value={customSymbol}
                   onChange={(event) => setCustomSymbol(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15))}
-                  placeholder="e.g. LTC"
+                  placeholder={t("e.g. LTC")}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="crypto-name">Name</Label>
+                <Label htmlFor="crypto-name">{t("Name")}</Label>
                 <Input
                   id="crypto-name"
                   value={customName}
                   onChange={(event) => setCustomName(event.target.value)}
-                  placeholder="e.g. Litecoin"
+                  placeholder={t("e.g. Litecoin")}
                   maxLength={80}
                   required
                 />
@@ -191,21 +189,19 @@ export const AdjustCryptoBalanceDialog = ({
           )}
 
           <div className="rounded-lg border border-border bg-secondary/40 p-3">
-            <p className="text-xs text-muted-foreground">Current balance</p>
-            <p className="mt-1 text-xl font-semibold">{formatCryptoQuantity(currentBalance, asset.symbol || '—')}</p>
+            <p className="text-xs text-muted-foreground">{t("Current balance")}</p>
+            <p className="mt-1 text-xl font-semibold">{formatCryptoQuantity(currentBalance, asset.symbol || '—', language)}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant={adjustmentType === 'credit' ? 'default' : 'outline'} onClick={() => setAdjustmentType('credit')}>
-              <Plus className="mr-2 h-4 w-4" /> Credit
-            </Button>
+              <Plus className="mr-2 h-4 w-4" />{t("Credit")}</Button>
             <Button type="button" variant={adjustmentType === 'debit' ? 'default' : 'outline'} onClick={() => setAdjustmentType('debit')}>
-              <Minus className="mr-2 h-4 w-4" /> Debit
-            </Button>
+              <Minus className="mr-2 h-4 w-4" />{t("Debit")}</Button>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="crypto-amount">Amount ({asset.symbol || 'crypto'})</Label>
+            <Label htmlFor="crypto-amount">{t("Amount (")}{asset.symbol || 'crypto'})</Label>
             <Input
               id="crypto-amount"
               type="number"
@@ -220,12 +216,12 @@ export const AdjustCryptoBalanceDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="crypto-reason">Reason <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Label htmlFor="crypto-reason">{t("Reason")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></Label>
             <Textarea
               id="crypto-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Why is this balance being changed?"
+              placeholder={t("Why is this balance being changed?")}
               maxLength={500}
               className="min-h-20"
             />
@@ -233,16 +229,16 @@ export const AdjustCryptoBalanceDialog = ({
 
           {numericAmount > 0 && (
             <div className="rounded-lg bg-secondary/50 p-3">
-              <p className="text-xs text-muted-foreground">New balance</p>
+              <p className="text-xs text-muted-foreground">{t("New balance")}</p>
               <p className={`mt-1 text-lg font-bold ${nextBalance < 0 ? 'text-destructive' : 'text-primary'}`}>
-                {formatCryptoQuantity(nextBalance, asset.symbol || '—')}
+                {formatCryptoQuantity(nextBalance, asset.symbol || '—', language)}
               </p>
             </div>
           )}
 
           <Button type="submit" className="w-full" disabled={loading || !customAssetIsValid || !(numericAmount > 0) || nextBalance < 0}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {adjustmentType === 'credit' ? 'Credit crypto balance' : 'Debit crypto balance'}
+            {adjustmentType === 'credit' ? t("Credit crypto balance") : t("Debit crypto balance")}
           </Button>
         </form>
       </DialogContent>

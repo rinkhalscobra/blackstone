@@ -96,7 +96,7 @@ export const StaffDashboardLayout = ({
 
   const content = (
     <main className="container px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <WindowChrome title={`Crest Financial — ${config.label}`} effects={false}>
+      <WindowChrome title={`Crest Financial — ${t(config.label)}`} effects={false}>
         <div className="p-5 sm:p-8">
           {/* Header */}
           <div className="mb-6 sm:mb-8">
@@ -104,7 +104,7 @@ export const StaffDashboardLayout = ({
               <div>
                 <div className="flex items-center gap-3 mb-2 flex-wrap">
                   <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{title}</h1>
-                  <Badge className={`${config.color} border`}>{config.label}</Badge>
+                  <Badge className={`${config.color} border`}>{t(config.label)}</Badge>
                 </div>
                 {subtitle && (
                   <p className="text-muted-foreground text-sm sm:text-base">{subtitle}</p>

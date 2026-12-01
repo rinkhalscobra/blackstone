@@ -93,7 +93,7 @@ export const CreatePromocodeDialog = ({ groups, onSuccess }: CreatePromocodeDial
                 id="code"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="PROMOCODE"
+                placeholder={t("PROMOCODE")}
                 required
               />
               <Button type="button" variant="outline" size="icon" onClick={() => setCode(generateCode())}>
@@ -121,9 +121,9 @@ export const CreatePromocodeDialog = ({ groups, onSuccess }: CreatePromocodeDial
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="user">User</SelectItem>
-                <SelectItem value="agent">Agent</SelectItem>
-                <SelectItem value="supervisor">Supervisor</SelectItem>
+                <SelectItem value="user">{t("User")}</SelectItem>
+                <SelectItem value="agent">{t("Agent")}</SelectItem>
+                <SelectItem value="supervisor">{t("Supervisor")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

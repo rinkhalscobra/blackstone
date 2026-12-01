@@ -12,7 +12,7 @@ import { RecoveryFundsPanel } from '@/components/dashboard/RecoveryFundsPanel';
 const CasePage = () => {
   const { profile, timeline, isLoading } = useCustomerData();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   if (isLoading) {
     return (
@@ -76,7 +76,7 @@ const CasePage = () => {
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground">{t('case.email')}</div>
+                  <div className="text-xs text-muted-foreground">{t('common.email')}</div>
                   <div className="font-medium text-foreground">
                     {profile?.email}
                   </div>
@@ -88,7 +88,7 @@ const CasePage = () => {
                   <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground">{t('case.phone')}</div>
+                  <div className="text-xs text-muted-foreground">{t('common.phone')}</div>
                   <div className="font-medium text-foreground">
                     {profile?.phone || t('case.notProvided')}
                   </div>
@@ -103,7 +103,7 @@ const CasePage = () => {
                   <div className="text-xs text-muted-foreground">{t('case.memberSince')}</div>
                   <div className="font-medium text-foreground">
                     {profile?.created_at 
-                      ? new Date(profile.created_at).toLocaleDateString()
+                      ? new Date(profile.created_at).toLocaleDateString(language)
                       : 'N/A'
                     }
                   </div>

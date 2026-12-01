@@ -123,8 +123,8 @@ export const EditIPWhitelistDialog = ({ entry, onSuccess, isAdmin = false }: Edi
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ALLOW">ALLOW</SelectItem>
-                  <SelectItem value="DENY">DENY</SelectItem>
+                  <SelectItem value="ALLOW">{t("ALLOW")}</SelectItem>
+                  <SelectItem value="DENY">{t("DENY")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -136,18 +136,16 @@ export const EditIPWhitelistDialog = ({ entry, onSuccess, isAdmin = false }: Edi
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="STAFF">All Staff in Group</SelectItem>
-                <SelectItem value="EVERYONE">Everyone (Legacy)</SelectItem>
+                <SelectItem value="STAFF">{t("All Staff in Group")}</SelectItem>
+                <SelectItem value="EVERYONE">{t("Everyone (Legacy)")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {isAdmin && (
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div className="space-y-0.5">
-                <Label htmlFor="global-rule">Global Rule</Label>
-                <p className="text-xs text-muted-foreground">
-                  Applies to all staff from any group
-                </p>
+                <Label htmlFor="global-rule">{t("Global Rule")}</Label>
+                <p className="text-xs text-muted-foreground">{t("Applies to all staff from any group")}</p>
               </div>
               <Switch
                 id="global-rule"

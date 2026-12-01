@@ -26,7 +26,7 @@ const PortfolioSummaryCard = ({
   displayCurrency,
   isLoading = false,
 }: PortfolioSummaryCardProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
 
   const getTopHoldings = () => {
@@ -106,7 +106,7 @@ const PortfolioSummaryCard = ({
         <div className="flex items-center justify-between">
           <div>
             <p className="text-2xl font-bold text-foreground">
-              {totalValue === null ? t('balance.rateUnavailable') : formatCurrency(totalValue, displayCurrency)}
+              {totalValue === null ? t('balance.rateUnavailable') : formatCurrency(totalValue, displayCurrency, language)}
             </p>
             <div className={`flex items-center gap-1 text-sm ${isPositive ? 'text-success' : 'text-destructive'}`}>
               {isPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
@@ -114,7 +114,7 @@ const PortfolioSummaryCard = ({
                 {isPositive ? '+' : ''}{profitLossPercent.toFixed(2)}%
               </span>
               <span className="text-muted-foreground ml-1">
-                ({profitLoss === null ? '—' : `${isPositive ? '+' : ''}${formatCurrency(profitLoss, displayCurrency)}`})
+                ({profitLoss === null ? '—' : `${isPositive ? '+' : ''}${formatCurrency(profitLoss, displayCurrency, language)}`})
               </span>
             </div>
           </div>
@@ -132,7 +132,7 @@ const PortfolioSummaryCard = ({
                 <span className="text-xs text-muted-foreground">{item.crypto_name}</span>
               </div>
               <span className="text-sm font-medium">
-                {item.currentValue === null ? '—' : formatCurrency(item.currentValue, displayCurrency)}
+                {item.currentValue === null ? '—' : formatCurrency(item.currentValue, displayCurrency, language)}
               </span>
             </div>
           ))}

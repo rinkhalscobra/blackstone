@@ -146,7 +146,7 @@ export const CreateClientDialog = ({
 
       toast({
         title: t('admin.clientCreated') || 'Client created',
-        description: `${formData.firstName} ${formData.lastName} has been created successfully.`,
+        description: t('{name} has been created successfully.', { name: `${formData.firstName} ${formData.lastName}` }),
       });
 
       setFormData({
@@ -252,15 +252,13 @@ export const CreateClientDialog = ({
                   id="caseNumber"
                   value={formData.caseNumber}
                   onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
-                  placeholder="Auto-generated if empty"
+                  placeholder={t("Auto-generated if empty")}
                 />
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setFormData({ ...formData, caseNumber: generateCaseNumber() })}
-                >
-                  Generate
-                </Button>
+                >{t("Generate")}</Button>
               </div>
             </div>
 
@@ -272,7 +270,7 @@ export const CreateClientDialog = ({
                   onValueChange={(value) => setFormData({ ...formData, groupId: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder={t('admin.selectGroup') || 'Select group'} />
+                    <SelectValue placeholder={t('dialogs.selectGroup') || 'Select group'} />
                   </SelectTrigger>
                   <SelectContent>
                     {groups.map((group) => (

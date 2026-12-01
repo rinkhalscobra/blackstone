@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +22,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,8 +97,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (!codeData) {
           toast({
-            title: "Invalid Promocode",
-            description: "The promocode you entered is invalid or inactive.",
+            title: t("Invalid Promocode"),
+            description: t("The promocode you entered is invalid or inactive."),
             variant: "destructive",
           });
           return { error: new Error("Invalid promocode"), session: null };
@@ -105,8 +107,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Check if code is expired
         if (codeData.expires_at && new Date(codeData.expires_at) < new Date()) {
           toast({
-            title: "Promocode Expired",
-            description: "This promocode has expired.",
+            title: t("Promocode Expired"),
+            description: t("This promocode has expired."),
             variant: "destructive",
           });
           return { error: new Error("Promocode expired"), session: null };
@@ -115,8 +117,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Check usage limit
         if (codeData.usage_limit && codeData.times_used >= codeData.usage_limit) {
           toast({
-            title: "Promocode Limit Reached",
-            description: "This promocode has reached its usage limit.",
+            title: t("Promocode Limit Reached"),
+            description: t("This promocode has reached its usage limit."),
             variant: "destructive",
           });
           return { error: new Error("Promocode limit reached"), session: null };
@@ -143,8 +145,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         toast({
-          title: "Sign up failed",
-          description: error.message,
+          title: t("Sign up failed"),
+          description: t(error.message),
           variant: "destructive",
         });
         return { error, session: null };
@@ -181,18 +183,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       toast({
-        title: "Success!",
+        title: t("Success!"),
         description: data.session
-          ? "Your account is ready to use."
-          : "Your account was created. Sign in after email confirmation is disabled in Supabase.",
+          ? t("Your account is ready to use.")
+          : t("Your account was created. Sign in after email confirmation is disabled in Supabase."),
       });
 
       return { error: null, session: data.session };
     } catch (error: unknown) {
-      const normalizedError = error instanceof Error ? error : new Error("An unexpected error occurred");
+      const normalizedError = error instanceof Error ? error : new Error(t("An unexpected error occurred"));
       toast({
-        title: "Sign up failed",
-        description: normalizedError.message,
+        title: t("Sign up failed"),
+        description: t(normalizedError.message),
         variant: "destructive",
       });
       return { error: normalizedError, session: null };
@@ -207,8 +209,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         toast({
-          title: "Sign in failed",
-          description: error.message,
+          title: t("Sign in failed"),
+          description: t(error.message),
           variant: "destructive",
         });
         return { error };
@@ -220,8 +222,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(data.user);
 
       toast({
-        title: "Welcome back!",
-        description: "You have successfully signed in.",
+        title: t("Welcome back!"),
+        description: t("You have successfully signed in."),
       });
 
       return { error: null };
@@ -231,8 +233,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setSession(null);
         setUser(null);
       }
-      const normalizedError = error instanceof Error ? error : new Error("An unexpected error occurred");
-      toast({ title: "Sign in failed", description: normalizedError.message, variant: "destructive" });
+      const normalizedError = error instanceof Error ? error : new Error(t("An unexpected error occurred"));
+      toast({ title: t("Sign in failed"), description: t(normalizedError.message), variant: "destructive" });
       return { error: normalizedError };
     } finally {
       pendingSignIn.current = false;
@@ -242,8 +244,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     await supabase.auth.signOut();
     toast({
-      title: "Signed out",
-      description: "You have been signed out successfully.",
+      title: t("Signed out"),
+      description: t("You have been signed out successfully."),
     });
   };
 

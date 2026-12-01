@@ -29,6 +29,7 @@ const fundStages = [
 ] as const;
 
 export const LocatedFundsSection = () => {
+  const { t } = useLanguage();
   const p = usePublicContent();
   return (
     <section id="located-funds" className="public-section">
@@ -37,7 +38,7 @@ export const LocatedFundsSection = () => {
         <figure className="public-editorial-image min-h-72 lg:min-h-full">
           <img
             src="/images/located-funds-tracing.jpg"
-            alt="Transaction routes converging on a verified destination across a world map"
+            alt={t("Transaction routes converging on a verified destination across a world map")}
             width="1774"
             height="887"
             className="absolute inset-0 h-full w-full object-cover object-center"
@@ -95,6 +96,7 @@ const caseTypes = [
 ] as const;
 
 export const CaseTypesSection = () => {
+  const { t } = useLanguage();
   const p = usePublicContent();
   return (
     <section id="cases" className="public-section">
@@ -134,7 +136,7 @@ export const CaseTypesSection = () => {
           >
             <img
               src="/images/case-types-evidence.jpg"
-              alt="Digital communication, wallet, and transaction evidence arranged for review"
+              alt={t("Digital communication, wallet, and transaction evidence arranged for review")}
               width="1536"
               height="1024"
               className="h-52 w-full object-cover object-center sm:h-60"
@@ -296,7 +298,7 @@ export const PUBLIC_PLANS = [
 
 export const PricingSection = () => {
   const p = usePublicContent();
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly');
   const money = new Intl.NumberFormat(language, {
     style: 'currency',
@@ -333,7 +335,7 @@ export const PricingSection = () => {
         <figure className="public-editorial-image aspect-[16/9] min-h-72">
           <img
             src="/images/client-consultation.jpg"
-            alt="A private consultation reviewing an organized financial case file"
+            alt={t("A private consultation reviewing an organized financial case file")}
             width="1774"
             height="887"
             className="absolute inset-0 h-full w-full object-cover object-center"
@@ -397,7 +399,7 @@ export const ContactSection = () => {
         <figure className="relative min-h-64 overflow-hidden lg:min-h-96">
           <img
             src="/images/private-contact-office.jpg"
-            alt="A quiet private office prepared for a confidential first conversation"
+            alt={t("A quiet private office prepared for a confidential first conversation")}
             width="1672"
             height="941"
             className="absolute inset-0 h-full w-full object-cover object-center"

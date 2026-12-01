@@ -190,12 +190,12 @@ export const DepositForm = () => {
 
   const validateMethodFields = (): string | null => {
     const fields = submissions[method];
-    if (!selectedSetting) return "This payment method has not been configured for your account.";
+    if (!selectedSetting) return t("This payment method has not been configured for your account.");
     if ((method === "bank_transfer" || method === "wire_transfer") && !fields.sender_name?.trim()) {
-      return "Enter the name on the sending bank account.";
+      return t("Enter the name on the sending bank account.");
     }
     if (method === "credit_card" && (!fields.cardholder_name?.trim() || !fields.billing_country?.trim() || !fields.card_brand)) {
-      return "Enter the cardholder name, billing country, and card type.";
+      return t("Enter the cardholder name, billing country, and card type.");
     }
     return null;
   };
@@ -210,7 +210,7 @@ export const DepositForm = () => {
 
     const validationError = validateMethodFields();
     if (validationError) {
-      toast({ title: "Complete the payment form", description: validationError, variant: "destructive" });
+      toast({ title: t("Complete the payment form"), description: validationError, variant: "destructive" });
       return;
     }
 
@@ -255,16 +255,15 @@ export const DepositForm = () => {
     if (settingsLoading) {
       return (
         <div className="flex items-center justify-center rounded-lg border border-border bg-secondary/30 p-8 text-muted-foreground">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your payment instructions…
-        </div>
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" />{t("Loading your payment instructions…")}</div>
       );
     }
 
     if (settingsError) {
       return (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-          <div className="flex items-center gap-2 font-medium"><AlertCircle className="h-4 w-4" /> Payment details unavailable</div>
-          <p className="mt-1 text-muted-foreground">Please contact your account manager before submitting a deposit.</p>
+          <div className="flex items-center gap-2 font-medium"><AlertCircle className="h-4 w-4" /> {t("Payment details unavailable")}</div>
+          <p className="mt-1 text-muted-foreground">{t("Please contact your account manager before submitting a deposit.")}</p>
         </div>
       );
     }
@@ -272,8 +271,8 @@ export const DepositForm = () => {
     if (!selectedSetting) {
       return (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-          <div className="flex items-center gap-2 font-medium text-amber-700"><AlertCircle className="h-4 w-4" /> Method not yet configured</div>
-          <p className="mt-1 text-muted-foreground">Your account manager must assign the payment details for this method before you can use it.</p>
+          <div className="flex items-center gap-2 font-medium text-amber-700"><AlertCircle className="h-4 w-4" /> {t("Method not yet configured")}</div>
+          <p className="mt-1 text-muted-foreground">{t("Your account manager must assign the payment details for this method before you can use it.")}</p>
         </div>
       );
     }
@@ -283,7 +282,7 @@ export const DepositForm = () => {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h4 className="font-medium text-foreground">{t("deposit.paymentInstructions")}</h4>
-            <p className="text-xs text-muted-foreground">Use these exact destination details for your transfer.</p>
+            <p className="text-xs text-muted-foreground">{t("Use these exact destination details for your transfer.")}</p>
           </div>
           <ShieldCheck className="h-5 w-5 text-success" />
         </div>
@@ -292,10 +291,10 @@ export const DepositForm = () => {
           <dl className="grid gap-3 sm:grid-cols-2">
             {instructionEntries.map(([key, value]) => (
               <div key={key} className={cn("rounded-md border border-border bg-background/60 p-3", ["wallet_address", "bank_address", "reference"].includes(key) && "sm:col-span-2")}>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{DETAIL_LABELS[key] || key.replace(/_/g, " ")}</dt>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t(DETAIL_LABELS[key] || key.replace(/_/g, " "))}</dt>
                 <dd className="mt-1 flex items-start justify-between gap-2">
                   <span className={cn("break-all text-sm font-medium", ["wallet_address", "iban", "account_number", "swift_bic"].includes(key) && "font-mono")}>{value}</span>
-                  <button type="button" onClick={() => copyValue(key, value)} className="shrink-0 text-muted-foreground transition-colors hover:text-foreground" aria-label={`Copy ${DETAIL_LABELS[key] || key}`}>
+                  <button type="button" onClick={() => copyValue(key, value)} className="shrink-0 text-muted-foreground transition-colors hover:text-foreground" aria-label={`${t("Copy")} ${t(DETAIL_LABELS[key] || key)}`}>
                     {copiedField === key ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                   </button>
                 </dd>
@@ -312,8 +311,7 @@ export const DepositForm = () => {
 
         {method === "credit_card" && selectedSetting.details.payment_url && (
           <Button asChild variant="outline" className="w-full">
-            <a href={selectedSetting.details.payment_url} target="_blank" rel="noreferrer">
-              Open secure payment page <ExternalLink className="ml-2 h-4 w-4" />
+            <a href={selectedSetting.details.payment_url} target="_blank" rel="noreferrer">{t("Open secure payment page")}<ExternalLink className="ml-2 h-4 w-4" />
             </a>
           </Button>
         )}
@@ -337,7 +335,7 @@ export const DepositForm = () => {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="amount">Deposit amount</Label>
+            <Label htmlFor="amount">{t("Deposit amount")}</Label>
             <div className="flex gap-2">
               <Input
                 id="amount"
@@ -382,7 +380,7 @@ export const DepositForm = () => {
                     <div className="font-medium text-foreground">{t(paymentMethod.labelKey)}</div>
                     <div className="text-xs text-muted-foreground">{t(paymentMethod.descriptionKey)}</div>
                     {!settingsLoading && (
-                      <span className={cn("absolute right-3 top-3 h-2 w-2 rounded-full", isConfigured ? "bg-success" : "bg-muted-foreground/40")} title={isConfigured ? "Configured" : "Not configured"} />
+                      <span className={cn("absolute right-3 top-3 h-2 w-2 rounded-full", isConfigured ? "bg-success" : "bg-muted-foreground/40")} title={isConfigured ? t("Configured") : t("Not configured")} />
                     )}
                   </button>
                 );
@@ -395,20 +393,20 @@ export const DepositForm = () => {
           {selectedSetting && method === "bank_transfer" && (
             <div className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="bank-sender-name">Name on sending account</Label>
-                <Input id="bank-sender-name" autoComplete="name" placeholder="Full legal name" value={submissions.bank_transfer.sender_name || ""} onChange={(event) => updateSubmission("sender_name", event.target.value)} required />
+                <Label htmlFor="bank-sender-name">{t("Name on sending account")}</Label>
+                <Input id="bank-sender-name" autoComplete="name" placeholder={t("Full legal name")} value={submissions.bank_transfer.sender_name || ""} onChange={(event) => updateSubmission("sender_name", event.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bank-sender-bank">Sending bank</Label>
-                <Input id="bank-sender-bank" placeholder="Your bank name" value={submissions.bank_transfer.sender_bank || ""} onChange={(event) => updateSubmission("sender_bank", event.target.value)} />
+                <Label htmlFor="bank-sender-bank">{t("Sending bank")}</Label>
+                <Input id="bank-sender-bank" placeholder={t("Your bank name")} value={submissions.bank_transfer.sender_bank || ""} onChange={(event) => updateSubmission("sender_bank", event.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="bank-transfer-date">Expected transfer date</Label>
+                <Label htmlFor="bank-transfer-date">{t("Expected transfer date")}</Label>
                 <Input id="bank-transfer-date" type="date" value={submissions.bank_transfer.expected_date || ""} onChange={(event) => updateSubmission("expected_date", event.target.value)} />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="bank-confirmation">Transfer confirmation / reference (optional)</Label>
-                <Input id="bank-confirmation" placeholder="Your bank's confirmation number" value={submissions.bank_transfer.confirmation_number || ""} onChange={(event) => updateSubmission("confirmation_number", event.target.value)} />
+                <Label htmlFor="bank-confirmation">{t("Transfer confirmation / reference (optional)")}</Label>
+                <Input id="bank-confirmation" placeholder={t("Your bank's confirmation number")} value={submissions.bank_transfer.confirmation_number || ""} onChange={(event) => updateSubmission("confirmation_number", event.target.value)} />
               </div>
             </div>
           )}
@@ -416,24 +414,24 @@ export const DepositForm = () => {
           {selectedSetting && method === "wire_transfer" && (
             <div className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="wire-sender-name">Name on sending account</Label>
-                <Input id="wire-sender-name" autoComplete="name" placeholder="Full legal name" value={submissions.wire_transfer.sender_name || ""} onChange={(event) => updateSubmission("sender_name", event.target.value)} required />
+                <Label htmlFor="wire-sender-name">{t("Name on sending account")}</Label>
+                <Input id="wire-sender-name" autoComplete="name" placeholder={t("Full legal name")} value={submissions.wire_transfer.sender_name || ""} onChange={(event) => updateSubmission("sender_name", event.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="wire-sender-bank">Sending bank</Label>
-                <Input id="wire-sender-bank" placeholder="Your bank name" value={submissions.wire_transfer.sender_bank || ""} onChange={(event) => updateSubmission("sender_bank", event.target.value)} />
+                <Label htmlFor="wire-sender-bank">{t("Sending bank")}</Label>
+                <Input id="wire-sender-bank" placeholder={t("Your bank name")} value={submissions.wire_transfer.sender_bank || ""} onChange={(event) => updateSubmission("sender_bank", event.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="wire-country">Originating country</Label>
-                <Input id="wire-country" placeholder="Country" value={submissions.wire_transfer.originating_country || ""} onChange={(event) => updateSubmission("originating_country", event.target.value)} />
+                <Label htmlFor="wire-country">{t("Originating country")}</Label>
+                <Input id="wire-country" placeholder={t("Country")} value={submissions.wire_transfer.originating_country || ""} onChange={(event) => updateSubmission("originating_country", event.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="wire-date">Expected wire date</Label>
+                <Label htmlFor="wire-date">{t("Expected wire date")}</Label>
                 <Input id="wire-date" type="date" value={submissions.wire_transfer.expected_date || ""} onChange={(event) => updateSubmission("expected_date", event.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="wire-confirmation">Wire confirmation (optional)</Label>
-                <Input id="wire-confirmation" placeholder="Bank confirmation number" value={submissions.wire_transfer.confirmation_number || ""} onChange={(event) => updateSubmission("confirmation_number", event.target.value)} />
+                <Label htmlFor="wire-confirmation">{t("Wire confirmation (optional)")}</Label>
+                <Input id="wire-confirmation" placeholder={t("Bank confirmation number")} value={submissions.wire_transfer.confirmation_number || ""} onChange={(event) => updateSubmission("confirmation_number", event.target.value)} />
               </div>
             </div>
           )}
@@ -442,25 +440,25 @@ export const DepositForm = () => {
             <div className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
               <div className="flex gap-3 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm sm:col-span-2">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <p className="text-muted-foreground">For your security, enter card details only on the configured secure payment page. This form never asks for or stores your card number or CVV.</p>
+                <p className="text-muted-foreground">{t("For your security, enter card details only on the configured secure payment page. This form never asks for or stores your card number or CVV.")}</p>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="cardholder-name">Cardholder name</Label>
-                <Input id="cardholder-name" autoComplete="cc-name" placeholder="Name shown on card" value={submissions.credit_card.cardholder_name || ""} onChange={(event) => updateSubmission("cardholder_name", event.target.value)} required />
+                <Label htmlFor="cardholder-name">{t("Cardholder name")}</Label>
+                <Input id="cardholder-name" autoComplete="cc-name" placeholder={t("Name shown on card")} value={submissions.credit_card.cardholder_name || ""} onChange={(event) => updateSubmission("cardholder_name", event.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="billing-country">Billing country</Label>
-                <Input id="billing-country" autoComplete="country-name" placeholder="Country" value={submissions.credit_card.billing_country || ""} onChange={(event) => updateSubmission("billing_country", event.target.value)} required />
+                <Label htmlFor="billing-country">{t("Billing country")}</Label>
+                <Input id="billing-country" autoComplete="country-name" placeholder={t("Country")} value={submissions.credit_card.billing_country || ""} onChange={(event) => updateSubmission("billing_country", event.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label>Card type</Label>
+                <Label>{t("Card type")}</Label>
                 <Select value={submissions.credit_card.card_brand || ""} onValueChange={(value) => updateSubmission("card_brand", value)}>
-                  <SelectTrigger><SelectValue placeholder="Select card type" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={t("Select card type")} /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="visa">Visa</SelectItem>
                     <SelectItem value="mastercard">Mastercard</SelectItem>
                     <SelectItem value="amex">American Express</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="other">{t("Other")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

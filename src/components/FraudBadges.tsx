@@ -7,7 +7,7 @@ const FraudBadges = () => {
     { name: "Binance", url: "https://www.binance.com" },
     { name: "Coinbase", url: "https://www.coinbase.com" },
     { name: "Crypto.com", url: "https://crypto.com" },
-    { name: "Other", url: null },
+    { name: t("Other"), url: null },
   ];
 
   return (

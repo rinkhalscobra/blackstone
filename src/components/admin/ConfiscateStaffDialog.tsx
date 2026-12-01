@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +24,7 @@ interface ConfiscationResult {
 }
 
 export default function ConfiscateStaffDialog() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -49,7 +51,7 @@ export default function ConfiscateStaffDialog() {
       const okCount = list.filter((r) => r.status === 'ok').length;
       toast({
         title: 'Regime change executed',
-        description: `Reset ${okCount} of ${list.length} Crest Financial staff passwords. CSV downloaded.`,
+        description: t('Reset {count} of {total} Crest Financial staff passwords. CSV downloaded.', { count: okCount, total: list.length }),
       });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -85,32 +87,20 @@ export default function ConfiscateStaffDialog() {
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
       <DialogTrigger asChild>
         <Button variant="destructive">
-          <ShieldAlert className="h-4 w-4 mr-2" />
-          Confiscate Crest Financial Staff
-        </Button>
+          <ShieldAlert className="h-4 w-4 mr-2" />{t("Confiscate Crest Financial Staff")}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-destructive" />
-            Regime Change — Confiscate Crest Financial Staff
-          </DialogTitle>
-          <DialogDescription>
-            This will immediately reset the passwords of every Crest Financial staff member
-            (group admins, supervisors, and agents) except you. New random passwords
-            will be generated and downloaded as a CSV. This action cannot be undone.
-          </DialogDescription>
+            <AlertTriangle className="h-5 w-5 text-destructive" />{t("Regime Change — Confiscate Crest Financial Staff")}</DialogTitle>
+          <DialogDescription>{t("This will immediately reset the passwords of every Crest Financial staff member (group admins, supervisors, and agents) except you. New random passwords will be generated and downloaded as a CSV. This action cannot be undone.")}</DialogDescription>
         </DialogHeader>
 
         {!results && (
           <div className="space-y-4 py-2">
-            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm">
-              All existing Crest Financial accounts (staff + clients) have already been hidden
-              from dashboards via the archive flag — no data was deleted. This step
-              additionally locks staff out of their accounts.
-            </div>
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm">{t("All existing Crest Financial accounts (staff + clients) have already been hidden from dashboards via the archive flag — no data was deleted. This step additionally locks staff out of their accounts.")}</div>
             <div className="space-y-2">
-              <Label htmlFor="confirm">Type <code className="font-mono font-bold">CONFISCATE</code> to proceed</Label>
+              <Label htmlFor="confirm">{t("Type the word")} <code className="font-mono font-bold">CONFISCATE</code> {t("to proceed")}</Label>
               <Input
                 id="confirm"
                 value={confirmText}
@@ -125,16 +115,15 @@ export default function ConfiscateStaffDialog() {
         {results && (
           <div className="space-y-3 max-h-[50vh] overflow-auto">
             <div className="text-sm">
-              <span className="font-semibold">{results.filter((r) => r.status === 'ok').length}</span> of{' '}
-              <span className="font-semibold">{results.length}</span> accounts reset successfully.
-            </div>
+              <span className="font-semibold">{results.filter((r) => r.status === 'ok').length}</span> {t("of")}{' '}
+              <span className="font-semibold">{results.length}</span>{t("accounts reset successfully.")}</div>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>New Password</TableHead>
+                  <TableHead>{t("Email")}</TableHead>
+                  <TableHead>{t("Role")}</TableHead>
+                  <TableHead>{t("Status")}</TableHead>
+                  <TableHead>{t("New Password")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -156,23 +145,19 @@ export default function ConfiscateStaffDialog() {
         <DialogFooter>
           {!results ? (
             <>
-              <Button variant="outline" onClick={() => setOpen(false)} disabled={loading}>Cancel</Button>
+              <Button variant="outline" onClick={() => setOpen(false)} disabled={loading}>{t("Cancel")}</Button>
               <Button
                 variant="destructive"
                 onClick={handleConfiscate}
                 disabled={loading || confirmText !== 'CONFISCATE'}
               >
-                {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Confiscate Now
-              </Button>
+                {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{t("Confiscate Now")}</Button>
             </>
           ) : (
             <>
               <Button variant="outline" onClick={() => downloadCsv(results)}>
-                <Download className="h-4 w-4 mr-2" />
-                Download CSV again
-              </Button>
-              <Button onClick={() => setOpen(false)}>Close</Button>
+                <Download className="h-4 w-4 mr-2" />{t("Download CSV again")}</Button>
+              <Button onClick={() => setOpen(false)}>{t("Close")}</Button>
             </>
           )}
         </DialogFooter>

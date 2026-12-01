@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -135,18 +136,20 @@ const toDetailRecord = (value: Json | null | undefined): DetailRecord => {
   );
 };
 
-const formatRemaining = (remainingMs: number) => {
-  if (remainingMs <= 0) return 'Analysis window complete';
+const formatRemaining = (remainingMs: number, t: (key: string, params?: Record<string, string | number>) => string) => {
+  if (remainingMs <= 0) return t('Analysis window complete');
   const totalMinutes = Math.ceil(remainingMs / 60000);
   const days = Math.floor(totalMinutes / 1440);
   const hours = Math.floor((totalMinutes % 1440) / 60);
   const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h remaining`;
-  if (hours > 0) return `${hours}h ${minutes}m remaining`;
-  return `${minutes}m remaining`;
+  if (days > 0) return t('{days}d {hours}h remaining', { days, hours });
+  if (hours > 0) return t('{hours}h {minutes}m remaining', { hours, minutes });
+  return t('{minutes}m remaining', { minutes });
 };
 
-const GlobeScanner = ({ scope, activeIndex, running }: { scope: string; activeIndex: number; running: boolean }) => (
+const GlobeScanner = ({ scope, activeIndex, running }: { scope: string; activeIndex: number; running: boolean }) => {
+  const { t } = useLanguage();
+  return (
   <div className="relative mx-auto flex h-56 w-56 shrink-0 items-center justify-center sm:h-64 sm:w-64">
     <div className={cn('absolute inset-0 rounded-full border border-primary/15', running && 'animate-pulse')} />
     <div className="absolute inset-5 rounded-full border border-primary/20" />
@@ -171,10 +174,11 @@ const GlobeScanner = ({ scope, activeIndex, running }: { scope: string; activeIn
       ))}
     </div>
     <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/30 bg-background/90 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-primary shadow-lg backdrop-blur">
-      <Radar className="h-3 w-3 animate-pulse" /> {scope === 'both' ? 'Multi-network' : scope}
+      <Radar className="h-3 w-3 animate-pulse" /> {scope === 'both' ? t('Multi-network') : t(scope === 'bank' ? "Bank transactions" : "Crypto transactions")}
     </div>
   </div>
 );
+};
 
 const RiskClassificationGrid = ({
   scope,
@@ -187,7 +191,8 @@ const RiskClassificationGrid = ({
   running: boolean;
   scanPosition: number;
 }) => {
-  const sourceLabel = scope === 'both' ? 'bank and blockchain signals' : scope === 'crypto' ? 'wallet signals' : 'banking signals';
+  const { t } = useLanguage();
+  const sourceLabel = scope === 'both' ? t("bank and blockchain signals") : scope === 'crypto' ? t("wallet signals") : t("banking signals");
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-border/80 bg-background/45 p-4 sm:p-5">
@@ -195,14 +200,12 @@ const RiskClassificationGrid = ({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            <Activity className={cn('h-3.5 w-3.5 text-primary', running && 'animate-pulse')} />
-            Live risk classification
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">42 {sourceLabel} cross-referenced against recovery intelligence.</p>
+            <Activity className={cn('h-3.5 w-3.5 text-primary', running && 'animate-pulse')} />{t("Live risk classification")}</div>
+          <p className="mt-1 text-xs text-muted-foreground"> {t("42 {sources} cross-referenced against recovery intelligence.", { sources: sourceLabel })}</p>
         </div>
         <Badge variant="outline" className={cn('w-fit border-border bg-background/70 font-mono text-[10px]', running ? 'text-emerald-700' : 'text-amber-700')}>
           <span className={cn('mr-1.5 h-1.5 w-1.5 rounded-full', running ? 'animate-pulse bg-emerald-400' : 'bg-amber-400')} />
-          {running ? `Signal ${scanPosition}/42` : 'Classification complete'}
+          {running ? t("Signal {count}/42", { count: scanPosition }) : t("Classification complete")}
         </Badge>
       </div>
 
@@ -214,7 +217,7 @@ const RiskClassificationGrid = ({
         {riskBuckets.map((bucket, index) => {
           const isActive = running && activeIndex === index;
           return (
-            <div key={bucket.name} className={cn('relative overflow-hidden rounded-xl border border-border/75 bg-card/45 p-3.5 transition-all duration-500', isActive && bucket.active)}>
+            <div key={t(bucket.name)} className={cn('relative overflow-hidden rounded-xl border border-border/75 bg-card/45 p-3.5 transition-all duration-500', isActive && bucket.active)}>
               {isActive && <div className="pointer-events-none absolute inset-y-0 left-0 w-px animate-pulse bg-current opacity-70" />}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -227,7 +230,7 @@ const RiskClassificationGrid = ({
                 {bucket.items[scope].map((item) => (
                   <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
-                    <span className="truncate">{item}</span>
+                    <span className="truncate">{t(item)}</span>
                   </div>
                 ))}
               </div>
@@ -237,8 +240,8 @@ const RiskClassificationGrid = ({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
-        <span>{running ? 'Classification updates automatically as the global trace advances.' : 'Classification snapshot retained with the published finding.'}</span>
-        <span className="font-medium text-foreground">Case intelligence · {running ? 'Live' : 'Verified'}</span>
+        <span>{running ? t("Classification updates automatically as the global trace advances.") : t("Classification snapshot retained with the published finding.")}</span>
+        <span className="font-medium text-foreground">{t("Case intelligence ·")} {running ? t("Live") : t("Verified")}</span>
       </div>
     </div>
   );
@@ -253,6 +256,7 @@ export const RecoveryInvestigationPanel = ({
   resultDetails,
   completedAt,
 }: RecoveryInvestigationPanelProps) => {
+  const { language, t } = useLanguage();
   const [now, setNow] = useState(Date.now());
   const scope = searchScope === 'bank' || searchScope === 'crypto' ? searchScope : 'both';
   const events = searchEvents[scope];
@@ -282,25 +286,25 @@ export const RecoveryInvestigationPanel = ({
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge className="border-primary/30 bg-primary/10 text-primary hover:bg-primary/10">
                   <span className={cn('mr-2 h-1.5 w-1.5 rounded-full', remaining > 0 ? 'animate-pulse bg-emerald-400' : 'bg-amber-400')} />
-                  {remaining > 0 ? 'Investigation active' : 'Awaiting publication'}
+                  {remaining > 0 ? t("Investigation active") : t("Awaiting publication")}
                 </Badge>
-                <span className="text-xs text-muted-foreground">Case-controlled analysis window</span>
+                <span className="text-xs text-muted-foreground">{t("Case-controlled analysis window")}</span>
               </div>
-              <h3 className="text-xl font-semibold tracking-tight">Transaction tracing in progress</h3>
+              <h3 className="text-xl font-semibold tracking-tight">{t("Transaction tracing in progress")}</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                An investigation specialist is reviewing the configured {scope === 'both' ? 'banking and blockchain' : scope} evidence sources.
+                {t('An investigation specialist is reviewing the configured {sources} evidence sources.', { sources: t(scope === 'both' ? "banking and blockchain" : scope === 'bank' ? "banking" : "blockchain") })}
               </p>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="font-medium text-foreground">Investigation window</span>
-                <span className={cn('font-mono', remaining <= 0 ? 'text-amber-700' : 'text-primary')}>{formatRemaining(remaining)}</span>
+                <span className="font-medium text-foreground">{t("Investigation window")}</span>
+                <span className={cn('font-mono', remaining <= 0 ? 'text-amber-700' : 'text-primary')}>{formatRemaining(remaining, t)}</span>
               </div>
               <Progress value={progress} className="h-2" />
               <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span>{Math.round(progress)}% elapsed</span>
-                <span>{searchDurationMinutes || 4320} min configured</span>
+                <span>{Math.round(progress)}{t("% elapsed")}</span>
+                <span>{searchDurationMinutes || 4320} {t("min configured")}</span>
               </div>
             </div>
 
@@ -313,8 +317,8 @@ export const RecoveryInvestigationPanel = ({
                       {title.includes('Bank') || title.includes('Institution') || title.includes('Payment') ? <Landmark className="h-4 w-4" /> : <Bitcoin className="h-4 w-4" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-medium">{title}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{description}</p>
+                      <p className="truncate text-xs font-medium">{t(title)}</p>
+                      <p className="truncate text-[11px] text-muted-foreground">{t(description)}</p>
                     </div>
                     {isActive && <span className="ml-auto h-2 w-2 shrink-0 animate-ping rounded-full bg-primary" />}
                   </div>
@@ -325,7 +329,7 @@ export const RecoveryInvestigationPanel = ({
             {remaining <= 0 && (
               <div className="flex gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-sm">
                 <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <p><span className="font-medium text-foreground">Analysis window complete.</span> Findings are awaiting analyst verification before publication.</p>
+                <p><span className="font-medium text-foreground">{t("Analysis window complete.")}</span> {t("Findings are awaiting analyst verification before publication.")}</p>
               </div>
             )}
           </div>
@@ -345,7 +349,7 @@ export const RecoveryInvestigationPanel = ({
   if (phase !== 'completed') return null;
 
   const amount = details.amount && details.currency
-    ? formatCurrency(Number(details.amount) || 0, details.currency)
+    ? formatCurrency(Number(details.amount) || 0, details.currency, language)
     : null;
   const entries = resultOrder.filter((key) => details[key] && !['amount', 'currency'].includes(key));
   const isCrypto = resultType === 'crypto_transaction';
@@ -355,8 +359,8 @@ export const RecoveryInvestigationPanel = ({
       <div className="flex gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-5">
         <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
         <div>
-          <h3 className="font-semibold">Findings awaiting publication</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Your case is marked complete, but the investigation specialist has not yet published the supporting transaction details.</p>
+          <h3 className="font-semibold">{t("Findings awaiting publication")}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Your case is marked complete, but the investigation specialist has not yet published the supporting transaction details.")}</p>
         </div>
       </div>
     );
@@ -371,11 +375,11 @@ export const RecoveryInvestigationPanel = ({
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
-              <Badge className="mb-1 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">Findings published</Badge>
-              <h3 className="text-xl font-semibold">Transaction path identified</h3>
+              <Badge className="mb-1 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">{t("Findings published")}</Badge>
+              <h3 className="text-xl font-semibold">{t("Transaction path identified")}</h3>
             </div>
           </div>
-          {amount && <div className="text-left sm:text-right"><p className="text-xs text-muted-foreground">Identified value</p><p className="text-2xl font-bold text-emerald-700">{amount}</p></div>}
+          {amount && <div className="text-left sm:text-right"><p className="text-xs text-muted-foreground">{t("Identified value")}</p><p className="text-2xl font-bold text-emerald-700">{amount}</p></div>}
         </div>
       </div>
 
@@ -385,8 +389,8 @@ export const RecoveryInvestigationPanel = ({
             {isCrypto ? <Bitcoin className="h-5 w-5" /> : <Landmark className="h-5 w-5" />}
           </div>
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Finding type</p>
-            <p className="font-medium">{isCrypto ? 'Blockchain transaction' : 'Bank transaction'}</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("Finding type")}</p>
+            <p className="font-medium">{isCrypto ? t("Blockchain transaction") : t("Bank transaction")}</p>
           </div>
           <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
           <ShieldCheck className="h-5 w-5 text-emerald-700" />
@@ -406,7 +410,7 @@ export const RecoveryInvestigationPanel = ({
               const FieldIcon = key === 'wallet_address' ? Wallet : key === 'transaction_hash' ? Hash : key === 'country' ? MapPin : key === 'summary' ? Route : Database;
               return (
                 <div key={key} className={cn('min-w-0 rounded-lg border border-border bg-background/35 p-3.5', fullWidth && 'sm:col-span-2')}>
-                  <dt className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><FieldIcon className="h-3.5 w-3.5" />{resultLabels[key] || key.replace(/_/g, ' ')}</dt>
+                  <dt className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><FieldIcon className="h-3.5 w-3.5" />{t(resultLabels[key] || key.replace(/_/g, ' '))}</dt>
                   <dd className={cn('mt-1 break-all text-sm font-medium', ['wallet_address', 'transaction_hash', 'transaction_reference', 'evidence_reference'].includes(key) && 'font-mono')}>{details[key]}</dd>
                 </div>
               );
@@ -415,8 +419,8 @@ export const RecoveryInvestigationPanel = ({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-          <span>Analyst-reported investigation finding</span>
-          {completedAt && <span>Published {new Date(completedAt).toLocaleString()}</span>}
+          <span>{t("Analyst-reported investigation finding")}</span>
+          {completedAt && <span>{t("Published")} {new Date(completedAt).toLocaleString(language)}</span>}
         </div>
       </div>
     </div>

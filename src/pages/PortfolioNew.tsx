@@ -35,7 +35,7 @@ interface TooltipEntry {
 }
 
 const PortfolioNew = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [displayCurrency, setDisplayCurrency] = useState('USD');
 
@@ -96,7 +96,7 @@ const PortfolioNew = () => {
         <div className="bg-popover border border-border rounded-lg p-3 shadow-lg">
           <p className="font-semibold text-foreground">{data.fullName}</p>
           <p className="text-sm text-muted-foreground">{data.name}</p>
-          <p className="text-sm font-medium text-foreground">{formatCurrency(data.value, displayCurrency)}</p>
+          <p className="text-sm font-medium text-foreground">{formatCurrency(data.value, displayCurrency, language)}</p>
           <p className="text-sm text-muted-foreground">{data.percentage.toFixed(1)}%</p>
         </div>
       );
@@ -154,7 +154,7 @@ const PortfolioNew = () => {
                 </div>
                 <p className="text-sm text-muted-foreground">{t('crypto.totalPortfolioValue')}</p>
               </div>
-              <h2 className="text-2xl lg:text-3xl font-bold">{formatCurrency(totalValue, displayCurrency)}</h2>
+              <h2 className="text-2xl lg:text-3xl font-bold">{formatCurrency(totalValue, displayCurrency, language)}</h2>
             </Card>
 
             {/* Total Invested Card */}
@@ -165,7 +165,7 @@ const PortfolioNew = () => {
                 </div>
                 <p className="text-sm text-muted-foreground">{t('crypto.totalInvested')}</p>
               </div>
-              <h2 className="text-2xl lg:text-3xl font-bold">{formatCurrency(totalInvested, displayCurrency)}</h2>
+              <h2 className="text-2xl lg:text-3xl font-bold">{formatCurrency(totalInvested, displayCurrency, language)}</h2>
             </Card>
 
             {/* Profit/Loss Card */}
@@ -181,7 +181,7 @@ const PortfolioNew = () => {
                 <p className="text-sm text-muted-foreground">{t('crypto.profitLoss')}</p>
               </div>
               <h2 className={`text-2xl lg:text-3xl font-bold ${profitLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
-                {profitLoss >= 0 ? '+' : ''}{formatCurrency(profitLoss, displayCurrency)}
+                {profitLoss >= 0 ? '+' : ''}{formatCurrency(profitLoss, displayCurrency, language)}
               </h2>
               <p className={`text-sm ${profitLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
                 ({profitLossPercentage >= 0 ? '+' : ''}{profitLossPercentage.toFixed(2)}%)
@@ -268,7 +268,7 @@ const PortfolioNew = () => {
                           {t('crypto.portfolioValue')}
                         </p>
                         <p className="mt-1 max-w-[148px] whitespace-nowrap text-base font-bold tracking-tight min-[380px]:text-lg sm:text-xl">
-                          {formatCurrency(totalValue, displayCurrency)}
+                          {formatCurrency(totalValue, displayCurrency, language)}
                         </p>
                         <p className={`mt-1 text-xs font-medium ${profitLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
                           {profitLossPercentage >= 0 ? '+' : ''}{profitLossPercentage.toFixed(2)}%
@@ -298,7 +298,7 @@ const PortfolioNew = () => {
                               </div>
                             </div>
                             <div className="shrink-0 text-right">
-                              <p className="font-semibold text-foreground">{formatCurrency(asset.value, displayCurrency)}</p>
+                              <p className="font-semibold text-foreground">{formatCurrency(asset.value, displayCurrency, language)}</p>
                               <p className="text-xs text-muted-foreground">{asset.percentage.toFixed(1)}%</p>
                             </div>
                           </div>
@@ -373,18 +373,18 @@ const PortfolioNew = () => {
 
                           <div className="text-left lg:text-right">
                             <p className="text-sm text-muted-foreground">{t('crypto.currentPrice')}</p>
-                            <p className="font-medium">{formatCurrency(item.currentPrice || 0, displayCurrency)}</p>
+                            <p className="font-medium">{formatCurrency(item.currentPrice || 0, displayCurrency, language)}</p>
                           </div>
 
                           <div className="text-left lg:text-right">
                             <p className="text-sm text-muted-foreground">{t('crypto.value')}</p>
-                            <p className="font-medium">{formatCurrency(currentValue, displayCurrency)}</p>
+                            <p className="font-medium">{formatCurrency(currentValue, displayCurrency, language)}</p>
                           </div>
 
                           <div className="text-left lg:text-right">
                             <p className="text-sm text-muted-foreground">{t('crypto.profitLoss')}</p>
                             <p className={`font-medium ${itemProfit >= 0 ? 'text-success' : 'text-destructive'}`}>
-                              {itemProfit >= 0 ? '+' : ''}{formatCurrency(itemProfit, displayCurrency)} ({itemProfitPercentage >= 0 ? '+' : ''}{itemProfitPercentage.toFixed(2)}%)
+                              {itemProfit >= 0 ? '+' : ''}{formatCurrency(itemProfit, displayCurrency, language)} ({itemProfitPercentage >= 0 ? '+' : ''}{itemProfitPercentage.toFixed(2)}%)
                             </p>
                           </div>
                         </div>

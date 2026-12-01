@@ -1,3 +1,4 @@
+import { dateLocales } from '@/i18n/dateLocales';
 import { ArrowDownRight, ArrowUpRight, Clock, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -31,7 +32,7 @@ const getStatusIcon = (status: string) => {
 };
 
 export const RecentActivityCard = ({ transactions }: RecentActivityCardProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const recentTransactions = transactions.slice(0, 5);
 
   const getStatusLabel = (status: string) => {
@@ -72,10 +73,10 @@ export const RecentActivityCard = ({ transactions }: RecentActivityCardProps) =>
                   </div>
                   <div>
                     <div className="font-medium text-foreground capitalize">
-                      {tx.type === 'deposit' ? t('transactions.deposits').slice(0, -1) : t('transactions.withdrawals').slice(0, -1)}
+                      {tx.type === 'deposit' ? t('Deposit') : t('Withdrawal')}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(tx.created_at), { addSuffix: true })}
+                      {formatDistanceToNow(new Date(tx.created_at), { locale: dateLocales[language], addSuffix: true })}
                     </div>
                   </div>
                 </div>
@@ -85,7 +86,7 @@ export const RecentActivityCard = ({ transactions }: RecentActivityCardProps) =>
                     tx.type === 'deposit' ? 'text-success' : 'text-destructive'
                   )}>
                     {tx.type === 'deposit' ? '+' : '-'}
-                    {new Intl.NumberFormat(undefined, {
+                    {new Intl.NumberFormat(language, {
                       style: 'currency',
                       currency: tx.currency || 'EUR',
                     }).format(tx.amount)}

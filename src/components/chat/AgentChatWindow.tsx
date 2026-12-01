@@ -1,3 +1,5 @@
+import { dateLocales } from '@/i18n/dateLocales';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useState, useRef, useEffect } from 'react';
 import { Send, MessageCircle, Paperclip, File, Image, X, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +35,7 @@ const SingleAttachmentPreview = ({
   isOwn: boolean;
   getSignedUrl: (filePath: string) => Promise<string | null>;
 }) => {
+  const { t } = useLanguage();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
 
@@ -49,17 +52,13 @@ const SingleAttachmentPreview = ({
   if (isLoadingUrl) {
     return (
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="h-3 w-3 animate-spin" />
-        Loading...
-      </div>
+        <Loader2 className="h-3 w-3 animate-spin" />{t("Loading...")}</div>
     );
   }
 
   if (!signedUrl) {
     return (
-      <div className="mt-2 text-xs text-muted-foreground">
-        Failed to load attachment
-      </div>
+      <div className="mt-2 text-xs text-muted-foreground">{t("Failed to load attachment")}</div>
     );
   }
 
@@ -73,7 +72,7 @@ const SingleAttachmentPreview = ({
       >
         <img 
           src={signedUrl} 
-          alt={attachment.name || 'Attachment'}
+          alt={attachment.name || t("Attachment")}
           className="max-w-[180px] max-h-[180px] rounded-lg object-cover border border-border/50"
         />
       </a>
@@ -129,9 +128,11 @@ const AttachmentsPreview = ({
 
 export const AgentChatWindow = ({
   customerId,
-  customerName = 'Customer',
+  customerName: providedCustomerName,
   className,
 }: AgentChatWindowProps) => {
+  const { language, t } = useLanguage();
+  const customerName = providedCustomerName ?? t('Customer');
   const { user } = useAuth();
   const { toast } = useToast();
   const conversationId = customerId;
@@ -155,8 +156,8 @@ export const AgentChatWindow = ({
     for (const file of files) {
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         toast({
-          title: 'File too large',
-          description: `${file.name} is larger than ${MAX_FILE_SIZE_MB}MB`,
+          title: t("File too large"),
+          description: t('{name} is larger than {size}MB', { name: file.name, size: MAX_FILE_SIZE_MB }),
           variant: 'destructive',
         });
         continue;
@@ -167,8 +168,8 @@ export const AgentChatWindow = ({
     const newTotal = pendingFiles.length + validFiles.length;
     if (newTotal > MAX_FILES) {
       toast({
-        title: 'Too many files',
-        description: `Maximum ${MAX_FILES} files allowed per message`,
+        title: t("Too many files"),
+        description: t('Maximum {count} files allowed per message', { count: MAX_FILES }),
         variant: 'destructive',
       });
       validFiles.splice(MAX_FILES - pendingFiles.length);
@@ -192,7 +193,7 @@ export const AgentChatWindow = ({
       let attachments: Attachment[] = [];
       if (pendingFiles.length > 0) {
         attachments = await uploadAttachments(pendingFiles);
-        if (attachments.length === 0) throw new Error('Failed to upload files');
+        if (attachments.length === 0) throw new Error(t("Failed to upload files"));
       }
       await sendMessage(newMessage, attachments.length > 0 ? attachments : undefined);
       setNewMessage('');
@@ -200,8 +201,8 @@ export const AgentChatWindow = ({
     } catch (error) {
       console.error('Failed to send message:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to send message. Please try again.',
+        title: t("Error"),
+        description: t("Failed to send message. Please try again."),
         variant: 'destructive',
       });
     } finally {
@@ -240,8 +241,7 @@ export const AgentChatWindow = ({
     <Card className={cn("flex flex-col h-[400px]", className)}>
       <CardHeader className="border-b border-border py-3 flex-shrink-0">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <MessageCircle className="h-4 w-4 text-primary" />
-          Chat with {customerName}
+          <MessageCircle className="h-4 w-4 text-primary" />{t("Chat with")}{customerName}
         </CardTitle>
       </CardHeader>
 
@@ -249,8 +249,7 @@ export const AgentChatWindow = ({
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             <MessageCircle className="h-8 w-8 text-muted-foreground/50 mb-2" />
-            <p className="text-sm text-muted-foreground">
-              No messages yet. Start a conversation with {customerName}.
+            <p className="text-sm text-muted-foreground">{t("No messages yet. Start a conversation with")}{customerName}.
             </p>
           </div>
         ) : (
@@ -293,7 +292,7 @@ export const AgentChatWindow = ({
                         isOwn ? "text-primary-foreground/70" : "text-muted-foreground"
                       )}
                     >
-                      {format(new Date(message.created_at), 'h:mm a')}
+                      {format(new Date(message.created_at), "p", { locale: dateLocales[language] })}
                     </p>
                   </div>
                 </div>
@@ -308,9 +307,7 @@ export const AgentChatWindow = ({
         {isUploading && uploadProgress.length > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">
-                Uploading {uploadProgress.filter(p => p.status === 'complete').length}/{uploadProgress.length} files...
-              </span>
+              <span className="text-muted-foreground">{t("Uploading")}{uploadProgress.filter(p => p.status === 'complete').length}/{uploadProgress.length}{t("files...")}</span>
               <span className="text-muted-foreground">{overallProgress}%</span>
             </div>
             <Progress value={overallProgress} className="h-1.5" />
@@ -355,14 +352,13 @@ export const AgentChatWindow = ({
               </div>
             ))}
             <p className="text-xs text-muted-foreground">
-              {pendingFiles.length} file{pendingFiles.length > 1 ? 's' : ''} selected
-            </p>
+              {pendingFiles.length} {t("file")}{pendingFiles.length > 1 ? 's' : ''}{"selected"}</p>
           </div>
         )}
 
         <div className="flex gap-2">
           <input
-            type="file"
+            type={t("file")}
             ref={fileInputRef}
             onChange={handleFileSelect}
             className="hidden"
@@ -379,7 +375,7 @@ export const AgentChatWindow = ({
             <Paperclip className="h-4 w-4" />
           </Button>
           <Textarea
-            placeholder="Type a message..."
+            placeholder={t("Type a message...")}
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyPress}

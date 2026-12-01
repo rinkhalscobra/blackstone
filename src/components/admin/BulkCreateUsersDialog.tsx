@@ -234,7 +234,7 @@ export const BulkCreateUsersDialog = ({ groups, onSuccess }: BulkCreateUsersDial
                   {t('dialogs.creating')} {count} {t('dialogs.demoUsers')}
                 </>
               ) : (
-                <>{t('dialogs.createDemoUsers').replace('Demo Users', `${count} Demo Users`)}</>
+                <>{t('Create {count} demo users', { count })}</>
               )}
             </Button>
           </form>

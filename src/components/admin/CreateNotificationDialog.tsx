@@ -43,11 +43,12 @@ const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
 
 const CreateNotificationDialog = ({ 
   userId, 
-  userName = 'User',
+  userName: providedUserName,
   children,
   onSuccess 
 }: CreateNotificationDialogProps) => {
   const { t } = useLanguage();
+  const userName = providedUserName ?? t('User');
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

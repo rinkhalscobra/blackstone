@@ -52,7 +52,7 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   return (
     <section className="py-20 relative overflow-hidden">
@@ -96,7 +96,7 @@ const Testimonials = () => {
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm text-muted-foreground">{testimonial.client}</span>
                     <Badge className="bg-success/20 text-success border-0">
-                      ${testimonial.amount.toLocaleString()} {t('testimonials.recovered')}
+                      ${testimonial.amount.toLocaleString(language)} {t('testimonials.recovered')}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
@@ -126,7 +126,7 @@ const Testimonials = () => {
             <p className="text-sm text-muted-foreground">{t('testimonials.happyClients')}</p>
           </div>
           <div className="text-center p-6 rounded-lg bg-card/30 border border-border/30">
-            <p className="text-3xl font-bold text-primary">45 Days</p>
+            <p className="text-3xl font-bold text-primary">{t("45 Days")}</p>
             <p className="text-sm text-muted-foreground">{t('testimonials.avgRecoveryTime')}</p>
           </div>
         </div>

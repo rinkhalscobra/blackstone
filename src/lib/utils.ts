@@ -5,19 +5,19 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const formatCurrency = (amount: number, currency = 'EUR'): string => {
+export const formatCurrency = (amount: number, currency = 'EUR', locale = 'en'): string => {
   const normalizedCurrency = currency.toUpperCase();
   try {
-    return new Intl.NumberFormat('de-DE', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: normalizedCurrency,
       minimumFractionDigits: 2,
     }).format(amount);
   } catch {
-    return `${amount.toLocaleString('de-DE', { minimumFractionDigits: 2 })} ${normalizedCurrency}`;
+    return `${amount.toLocaleString(locale, { minimumFractionDigits: 2 })} ${normalizedCurrency}`;
   }
 };
 
-export const formatEuro = (amount: number): string => {
-  return formatCurrency(amount, 'EUR');
+export const formatEuro = (amount: number, locale = 'en'): string => {
+  return formatCurrency(amount, 'EUR', locale);
 };

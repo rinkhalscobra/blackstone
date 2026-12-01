@@ -17,7 +17,7 @@ const CryptoChart = ({ symbol = "BTC/USD", title = "Bitcoin" }: CryptoChartProps
   const [interval, setInterval] = useState("1day");
   const [currentPrice, setCurrentPrice] = useState(0);
   const [priceChange, setPriceChange] = useState(0);
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const intervals = [
     { value: "1h", label: "1H" },
@@ -119,7 +119,7 @@ const CryptoChart = ({ symbol = "BTC/USD", title = "Bitcoin" }: CryptoChartProps
                 tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
                 tickFormatter={(value) => {
                   const date = new Date(value);
-                  return interval.includes('h') ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                  return interval.includes('h') ? date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }) : date.toLocaleDateString(language, { month: 'short', day: 'numeric' });
                 }}
               />
               <YAxis 
@@ -138,7 +138,7 @@ const CryptoChart = ({ symbol = "BTC/USD", title = "Bitcoin" }: CryptoChartProps
                   color: 'hsl(var(--foreground))'
                 }}
                 formatter={(value: number) => [formatPrice(value), t('crypto.price')]}
-                labelFormatter={(label) => new Date(label).toLocaleString()}
+                labelFormatter={(label) => new Date(label).toLocaleString(language)}
               />
               <Area
                 type="monotone"

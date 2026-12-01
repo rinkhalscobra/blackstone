@@ -20,7 +20,7 @@ interface WatchlistItem {
 }
 
 const WatchlistNew = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [watchlistItems, setWatchlistItems] = useState<WatchlistItem[]>([]);
   const [cryptoPrices, setCryptoPrices] = useState<Record<string, CryptoPrice>>({});
@@ -175,7 +175,7 @@ const WatchlistNew = () => {
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground mb-1">{t('crypto.currentPrice')}</p>
                           <p className="text-2xl font-bold">
-                            €{price?.current_price.toLocaleString() || '---'}
+                            €{price?.current_price.toLocaleString(language) || '---'}
                           </p>
                         </div>
 

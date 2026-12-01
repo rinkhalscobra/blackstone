@@ -1,3 +1,4 @@
+import { dateLocales } from '@/i18n/dateLocales';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -40,7 +41,7 @@ interface PasswordResetRequest {
 }
 
 export default function PasswordResetRequests() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { toast } = useToast();
   const [requests, setRequests] = useState<PasswordResetRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,14 +130,14 @@ export default function PasswordResetRequests() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || `Failed to ${action} request`);
+        throw new Error(result.error || t(action === 'approve' ? 'Failed to approve request' : 'Failed to reject request'));
       }
 
       toast({
         title: t('common.success'),
         description: action === 'approve' 
-          ? t('customerDetail.passwordResetApproved')
-          : t('customerDetail.passwordResetRejected'),
+          ? t('admin.passwordResetApproved')
+          : t('admin.passwordResetRejected'),
       });
 
       setApproveDialogOpen(false);
@@ -234,7 +235,7 @@ export default function PasswordResetRequests() {
                       <div className="flex items-center gap-1 text-muted-foreground">
                         <Clock className="h-3 w-3" />
                         <span className="text-xs">
-                          {formatDistanceToNow(new Date(request.created_at), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(request.created_at), { locale: dateLocales[language], addSuffix: true })}
                         </span>
                       </div>
                     </TableCell>

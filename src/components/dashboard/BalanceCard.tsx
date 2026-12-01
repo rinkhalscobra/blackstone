@@ -15,7 +15,7 @@ interface BalanceCardProps {
 }
 
 export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjustments = [] }: BalanceCardProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   return (
     <Card className="h-full border-primary/20" data-primary-balances="crypto">
@@ -40,7 +40,7 @@ export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjust
                     <span className="shrink-0 rounded-md bg-background px-2 py-1 text-xs font-semibold text-primary">{balance.crypto_symbol.toUpperCase()}</span>
                   </div>
                   <p className="break-words text-2xl font-semibold tracking-tight text-primary tabular-nums sm:text-3xl">
-                    {formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol)}
+                    {formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol, language)}
                   </p>
                   {latestDescription && (
                     <p className="mt-4 break-words border-t border-border/70 pt-3 text-sm leading-relaxed text-muted-foreground">
@@ -84,7 +84,7 @@ export const BalanceCard = ({ balances, cryptoBalances = [], cryptoBalanceAdjust
                   <CurrencyIcon currency={currency} /> {currency}
                 </div>
                 <p className="break-words font-medium text-foreground tabular-nums">
-                  {formatCurrency(balanceForCurrency(balances, currency), currency)}
+                  {formatCurrency(balanceForCurrency(balances, currency), currency, language)}
                 </p>
               </div>
             ))}

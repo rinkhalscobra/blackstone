@@ -1,3 +1,5 @@
+import { paymentMethodLabel } from '@/i18n/labels';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -49,16 +51,18 @@ const toEntries = (value: Json | null): Array<[string, string]> => {
     .map(([key, fieldValue]) => [key, String(fieldValue)]);
 };
 
-const DetailSection = ({ title, entries }: { title: string; entries: Array<[string, string]> }) => (
+const DetailSection = ({ title, entries }: { title: string; entries: Array<[string, string]> }) => {
+  const { t } = useLanguage();
+  return (
   <section className="space-y-3">
     <h3 className="text-sm font-semibold">{title}</h3>
     {entries.length === 0 ? (
-      <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">No details recorded.</p>
+      <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">{t("No details recorded.")}</p>
     ) : (
       <dl className="grid gap-3 sm:grid-cols-2">
         {entries.map(([key, value]) => (
           <div key={key} className={`rounded-md border border-border bg-muted/30 p-3 ${["wallet_address", "bank_address", "instructions", "payment_url"].includes(key) ? "sm:col-span-2" : ""}`}>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{LABELS[key] || key.replace(/_/g, " ")}</dt>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{t(LABELS[key] || key.replace(/_/g, " "))}</dt>
             <dd className="mt-1 break-all whitespace-pre-wrap text-sm font-medium">
               {key === "payment_url" ? (
                 <a href={value} target="_blank" rel="noreferrer" className="text-primary underline-offset-4 hover:underline">{value}</a>
@@ -70,6 +74,7 @@ const DetailSection = ({ title, entries }: { title: string; entries: Array<[stri
     )}
   </section>
 );
+};
 
 export const TransactionPaymentDetailsDialog = ({
   transactionType = "deposit",
@@ -82,6 +87,7 @@ export const TransactionPaymentDetailsDialog = ({
   paymentDetails: Json | null;
   instructionSnapshot: Json | null;
 }) => {
+  const { t } = useLanguage();
   const submittedEntries = toEntries(paymentDetails);
   const instructionEntries = toEntries(instructionSnapshot);
 
@@ -89,17 +95,16 @@ export const TransactionPaymentDetailsDialog = ({
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1.5" disabled={!submittedEntries.length && !instructionEntries.length}>
-          <Eye className="h-3.5 w-3.5" /> View
-        </Button>
+          <Eye className="h-3.5 w-3.5" />{t("View")}</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{transactionType === "withdraw" ? "Withdrawal destination details" : "Deposit payment details"}</DialogTitle>
-          <DialogDescription className="capitalize">{method.replace(/_/g, " ")}</DialogDescription>
+          <DialogTitle>{transactionType === "withdraw" ? t("Withdrawal destination details") : t("Deposit payment details")}</DialogTitle>
+          <DialogDescription className="capitalize">{paymentMethodLabel(method, t)}</DialogDescription>
         </DialogHeader>
         <div className="space-y-6 pt-2">
-          <DetailSection title={transactionType === "withdraw" ? "Client-submitted destination" : "Client-submitted information"} entries={submittedEntries} />
-          {transactionType === "deposit" && <DetailSection title="Instructions shown at submission" entries={instructionEntries} />}
+          <DetailSection title={transactionType === "withdraw" ? t("Client-submitted destination") : t("Client-submitted information")} entries={submittedEntries} />
+          {transactionType === "deposit" && <DetailSection title={t("Instructions shown at submission")} entries={instructionEntries} />}
         </div>
       </DialogContent>
     </Dialog>

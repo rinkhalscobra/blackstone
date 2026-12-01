@@ -1,3 +1,4 @@
+import { roleLabel, statusLabel } from '@/i18n/labels';
 import { useState, useMemo, useDeferredValue, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -68,7 +69,7 @@ const Admin = () => {
   const { user } = useAuth();
   const { isAdmin } = useAdmin();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
@@ -132,7 +133,7 @@ const Admin = () => {
         if (error) throw error;
       }
 
-      toast({ title: t('admin.roleUpdated'), description: `User role has been updated to ${newRole}.` });
+      toast({ title: t('admin.roleUpdated'), description: t('User role has been updated to {role}.', { role: roleLabel(newRole, t) }) });
       fetchData();
     } catch (error: unknown) {
       toast({ title: t('common.error'), description: errorMessage(error), variant: "destructive" });
@@ -319,7 +320,7 @@ const Admin = () => {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     aria-label={t('common.search')}
-                    placeholder={t('common.search') || 'Search clients...'}
+                    placeholder={t('common.search') || t("Search clients...")}
                     value={customerSearch}
                     onChange={(e) => {
                       setCustomerSearch(e.target.value);
@@ -344,7 +345,7 @@ const Admin = () => {
             <CardContent className="p-0">
               {selectedCustomers.length > 0 && (
                 <div className="flex flex-wrap items-center gap-3 border-b border-border bg-accent/50 px-4 py-3 text-sm">
-                  <span role="status" className="font-medium">{p('selected', { count: selectedCustomers.length })}</span>
+                  <span role="status" className="font-medium">{p("selected", { count: selectedCustomers.length })}</span>
                   {selectedCustomers.length < selectableCustomers.length && (
                     <Button size="sm" variant="link" className="h-auto whitespace-normal p-0 text-left" onClick={() => toggleCustomers(selectableCustomers.map(customer => customer.id), true)}>
                       {p('selectAll', { count: selectableCustomers.length })}
@@ -376,7 +377,7 @@ const Admin = () => {
                 </TableHeader>
                 <TableBody>
                   {customersPagination.items.map((u) => (
-                    <TableRow key={u.id} className="border-border" data-state={selectedCustomerIds.has(u.id) ? 'selected' : undefined}>
+                    <TableRow key={u.id} className="border-border" data-state={selectedCustomerIds.has(u.id) ? "selected" : undefined}>
                       <TableCell>
                         <Checkbox
                           aria-label={p('selectUser', { name: u.email || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.id })}
@@ -389,22 +390,22 @@ const Admin = () => {
                       <TableCell className="text-muted-foreground">{u.email || 'N/A'}</TableCell>
                       <TableCell className="text-muted-foreground">{getCreatorName(u.created_by)}</TableCell>
                       <TableCell>{getGroupName(u.group_id)}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.last_login ? new Date(u.last_login).toLocaleString() : '-'}</TableCell>
+                      <TableCell className="text-muted-foreground">{u.last_login ? new Date(u.last_login).toLocaleString(language) : '-'}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex gap-2 justify-end">
                           <Button size="sm" variant="outline" onClick={() => navigate(`/customer/${u.id}`)}>{t('common.view')}</Button>
                           <Select disabled={updatingRole === u.id} value={getUserRole(u.id)} onValueChange={(v) => handleRoleChange(u.id, v)}>
                             <SelectTrigger className="w-28 h-8"><SelectValue /></SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="user">User</SelectItem>
-                              <SelectItem value="agent">Agent</SelectItem>
-                              <SelectItem value="supervisor">Supervisor</SelectItem>
-                              <SelectItem value="admin">Admin</SelectItem>
+                              <SelectItem value="user">{t("User")}</SelectItem>
+                              <SelectItem value="agent">{t("Agent")}</SelectItem>
+                              <SelectItem value="supervisor">{t("Supervisor")}</SelectItem>
+                              <SelectItem value="admin">{t("Admin")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <DeleteUserDialog
                             userId={u.id}
-                            userName={u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : u.email || 'User'}
+                            userName={u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : u.email || t("User")}
                             onSuccess={fetchData}
                           />
                         </div>
@@ -454,12 +455,12 @@ const Admin = () => {
                       <TableCell className="text-muted-foreground">{u.username || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.phone || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.birthdate || '-'}</TableCell>
-                      <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{(u.status || 'active').toUpperCase()}</Badge></TableCell>
+                      <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{statusLabel(u.status || 'active', t)}</Badge></TableCell>
                       <TableCell>{getGroupName(u.group_id)}</TableCell>
                       <TableCell>
                         <AgentClientsDialog
                           agentId={u.id}
-                          agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'Agent'}
+                          agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || t("Agent")}
                           count={clientCountByAgentId.get(u.id) || 0}
                         />
                       </TableCell>
@@ -520,8 +521,8 @@ const Admin = () => {
                       <TableCell className="text-muted-foreground">{u.username || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.phone || '-'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.birthdate || '-'}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}</TableCell>
-                      <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{(u.status || 'active').toUpperCase()}</Badge></TableCell>
+                      <TableCell className="text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString(language) : '-'}</TableCell>
+                      <TableCell><Badge className={`${statusColors[u.status || 'active']} border`}>{statusLabel(u.status || 'active', t)}</Badge></TableCell>
                       <TableCell>
                         <Checkbox checked={u.is_super || false} onCheckedChange={() => handleToggleSupervisorSuper(u.id, u.is_super || false)} />
                       </TableCell>
@@ -572,7 +573,7 @@ const Admin = () => {
                     <TableRow key={u.id} className="border-border">
                       <TableCell className="font-medium">{u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : 'N/A'}</TableCell>
                       <TableCell className="text-muted-foreground">{u.email || 'N/A'}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}</TableCell>
+                      <TableCell className="text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString(language) : '-'}</TableCell>
                       <TableCell className="text-right">
                         <Button size="sm" variant="destructive" onClick={() => handleRemoveRole(u.id)} disabled={u.id === user?.id}><Trash2 className="h-4 w-4" /></Button>
                       </TableCell>
@@ -614,7 +615,7 @@ const Admin = () => {
                       <TableCell className="font-medium">{g.name}</TableCell>
                       <TableCell className="text-muted-foreground">{g.description || '-'}</TableCell>
                       <TableCell><Badge variant="secondary">{getAgentCount(g.id)}</Badge></TableCell>
-                      <TableCell className="text-muted-foreground">{g.updated_at ? new Date(g.updated_at).toLocaleDateString() : '-'}</TableCell>
+                      <TableCell className="text-muted-foreground">{g.updated_at ? new Date(g.updated_at).toLocaleDateString(language) : '-'}</TableCell>
                       <TableCell className="text-right">
                         <Button size="sm" variant="destructive" onClick={() => handleDeleteGroup(g.id)}><Trash2 className="h-4 w-4" /></Button>
                       </TableCell>
@@ -662,14 +663,14 @@ const Admin = () => {
                         </Button>
                       </TableCell>
                       <TableCell>{getGroupName(p.group_id)}</TableCell>
-                      <TableCell><Badge className={`${roleColors[p.role_type]} border`}>{p.role_type.toUpperCase()}</Badge></TableCell>
+                      <TableCell><Badge className={`${roleColors[p.role_type]} border`}>{roleLabel(p.role_type, t)}</Badge></TableCell>
                       <TableCell>{p.times_used}{p.usage_limit ? `/${p.usage_limit}` : ''}</TableCell>
                       <TableCell>
                         <Badge className={p.is_active ? 'bg-green-500/20 text-green-700 border-green-500/30 border': 'bg-gray-500/20 text-gray-400 border-gray-500/30 border'}>
                           {p.is_active ? t('common.active').toUpperCase() : t('common.inactive').toUpperCase()}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{p.expires_at ? new Date(p.expires_at).toLocaleDateString() : t('admin.never')}</TableCell>
+                      <TableCell className="text-muted-foreground">{p.expires_at ? new Date(p.expires_at).toLocaleDateString(language) : t('admin.never')}</TableCell>
                       <TableCell className="text-right flex gap-2 justify-end">
                         <Button size="sm" variant="outline" onClick={() => handleTogglePromocode(p.id, p.is_active)}>
                           {p.is_active ? t('common.inactive') : t('common.active')}
@@ -721,7 +722,7 @@ const Admin = () => {
                           {ip.action}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{ip.created_at ? new Date(ip.created_at).toLocaleDateString() : '-'}</TableCell>
+                      <TableCell className="text-muted-foreground">{ip.created_at ? new Date(ip.created_at).toLocaleDateString(language) : '-'}</TableCell>
                       <TableCell className="text-right flex gap-2 justify-end">
                         <EditIPWhitelistDialog entry={ip} onSuccess={fetchData} isAdmin={true} />
                         <Button size="sm" variant="destructive" onClick={() => handleDeleteIPRule(ip.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -762,7 +763,7 @@ const Admin = () => {
                   {logsPagination.items.map((log) => (
                     <TableRow key={log.id} className="border-border">
                       <TableCell className="text-muted-foreground whitespace-nowrap">
-                        {log.created_at ? new Date(log.created_at).toLocaleString() : '-'}
+                        {log.created_at ? new Date(log.created_at).toLocaleString(language) : '-'}
                       </TableCell>
                       <TableCell>{log.email || '-'}</TableCell>
                       <TableCell className="font-mono text-sm">{log.ipv4_address || '-'}</TableCell>

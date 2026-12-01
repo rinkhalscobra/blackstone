@@ -30,8 +30,8 @@ export const COMMON_CRYPTO_ASSETS = [
   { id: 'doge', symbol: 'DOGE', name: 'Dogecoin' },
 ] as const;
 
-export const formatCryptoQuantity = (quantity: number, symbol: string) =>
-  `${Number(quantity).toLocaleString(undefined, {
+export const formatCryptoQuantity = (quantity: number, symbol: string, locale = 'en') =>
+  `${Number(quantity).toLocaleString(locale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 8,
   })} ${symbol.toUpperCase()}`;

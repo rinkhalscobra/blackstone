@@ -98,10 +98,10 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Windowed shell */}
       <div className="w-full px-3 sm:px-4 py-4 sm:py-6">
-        <WindowChrome title="Crest Financial — Case Center" className="lg:overflow-clip">
+        <WindowChrome title={t("Crest Financial — Case Center")} className="lg:overflow-clip">
           <div className="flex min-h-[calc(100vh-11rem)] flex-col">
             <nav
-              aria-label="Dashboard navigation"
+              aria-label={t("Dashboard navigation")}
               className="themed-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-muted px-3 py-2"
             >
               {navItems.map((item) => {
@@ -144,27 +144,27 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <button
                     onClick={() => window.history.back()}
                     className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
-                    aria-label="Back"
+                    aria-label={t("Back")}
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => window.history.forward()}
                     className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
-                    aria-label="Forward"
+                    aria-label={t("Forward")}
                   >
                     <ArrowRight className="h-4 w-4" />
                   </button>
                   <span className="mx-1 h-4 w-px bg-muted" />
                   <button
                     className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
-                    aria-label="Archive"
+                    aria-label={t("Archive")}
                   >
                     <Archive className="h-4 w-4" />
                   </button>
                   <button
                     className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
-                    aria-label="Delete"
+                    aria-label={t("Delete")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -173,7 +173,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   <Eye className="h-4 w-4 opacity-0" />
                   <button
                     className="p-1.5 rounded-md hover:bg-muted hover:text-foreground transition-colors"
-                    aria-label="More"
+                    aria-label={t("More")}
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </button>

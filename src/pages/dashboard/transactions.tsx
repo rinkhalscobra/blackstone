@@ -79,7 +79,7 @@ const TransactionsPage = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t('transactions.allTypes')}</SelectItem>
-              <SelectItem value="deposit">{t('transactions.deposits')}</SelectItem>
+              <SelectItem value={"deposit"}>{t('transactions.deposits')}</SelectItem>
               <SelectItem value="withdraw">{t('transactions.withdrawals')}</SelectItem>
             </SelectContent>
           </Select>

@@ -1,3 +1,4 @@
+import { dateLocales } from '@/i18n/dateLocales';
 import { 
   CheckCircle, 
   Clock, 
@@ -108,7 +109,7 @@ const getEventStyle = (eventType: string) => {
 };
 
 export const CaseTimeline = ({ events, caseNumber }: CaseTimelineProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   
   const getFriendlyEventType = (eventType: string) => {
     switch (eventType.toLowerCase()) {
@@ -122,7 +123,7 @@ export const CaseTimeline = ({ events, caseNumber }: CaseTimelineProps) => {
         return t('caseStatus.underReview');
       case 'investigation':
       case 'investigation_started':
-        return t('caseStatus.investigation');
+        return t('caseStatus.underReview');
       case 'recovery_initiated':
         return t('caseTimeline.recoveryStarted');
       case 'funds_recovered':
@@ -199,7 +200,7 @@ export const CaseTimeline = ({ events, caseNumber }: CaseTimelineProps) => {
                         {t('caseTimeline.latestUpdate')}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(latestEvent.created_at), { addSuffix: true })}
+                        {formatDistanceToNow(new Date(latestEvent.created_at), { locale: dateLocales[language], addSuffix: true })}
                       </span>
                     </div>
                     <h4 className="font-semibold text-foreground">{latestEvent.title}</h4>
@@ -263,7 +264,7 @@ export const CaseTimeline = ({ events, caseNumber }: CaseTimelineProps) => {
                                 {getFriendlyEventType(event.event_type)}
                               </span>
                               <span className="text-xs text-muted-foreground">
-                                {format(new Date(event.created_at), 'MMM d, yyyy • h:mm a')}
+                                {format(new Date(event.created_at), "PPp", { locale: dateLocales[language] })}
                               </span>
                             </div>
                             <h4 className="font-medium text-foreground">

@@ -1,3 +1,6 @@
+import { useLanguage } from '@/contexts/LanguageContext';
+import { supportedLanguages } from '@/i18n/languages';
+import type { Language } from '@/i18n/translations';
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -28,6 +31,7 @@ const signupSchema = z.object({
 });
 
 const UserMenu = ({ onClose }: UserMenuProps) => {
+  const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const { user, signIn, signUp, signOut } = useAuth();
   const { isAdmin, userRole } = useAdmin();
@@ -58,7 +62,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.errors.forEach(err => {
-        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
+        if (err.path[0]) fieldErrors[err.path[0] as string] = t(err.message);
       });
       setErrors(fieldErrors);
       return;
@@ -87,7 +91,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.errors.forEach(err => {
-        if (err.path[0]) fieldErrors[err.path[0] as string] = err.message;
+        if (err.path[0]) fieldErrors[err.path[0] as string] = t(err.message);
       });
       setErrors(fieldErrors);
       return;
@@ -117,7 +121,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
           {user ? (
             <>
               <div className="pb-3 border-b border-border">
-                <p className="text-xs text-muted-foreground mb-1">Signed in as</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("Signed in as")}</p>
                 <p className="font-medium text-sm truncate">{user.email}</p>
               </div>
               {isAdmin && (
@@ -129,9 +133,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                     onClose();
                   }}
                 >
-                  <Shield className="h-4 w-4 mr-2" />
-                  Admin Panel
-                </Button>
+                  <Shield className="h-4 w-4 mr-2" />{t("Admin Panel")}</Button>
               )}
               {isSupervisor && (
                 <Button 
@@ -142,9 +144,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                     onClose();
                   }}
                 >
-                  <UserCog className="h-4 w-4 mr-2" />
-                  Supervisor Panel
-                </Button>
+                  <UserCog className="h-4 w-4 mr-2" />{t("Supervisor Panel")}</Button>
               )}
               {isAgent && (
                 <Button 
@@ -155,74 +155,42 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                     onClose();
                   }}
                 >
-                  <Users className="h-4 w-4 mr-2" />
-                  Agent Dashboard
-                </Button>
+                  <Users className="h-4 w-4 mr-2" />{t("Agent Dashboard")}</Button>
               )}
               <Button
                 variant="outline" 
                 className="w-full"
                 onClick={handleSignOut}
               >
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
-              </Button>
+                <LogOut className="h-4 w-4 mr-2" />{t("Sign Out")}</Button>
             </>
           ) : (
             <div className="flex gap-2">
               <Button 
                 className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                 onClick={() => setShowLoginModal(true)}
-              >
-                LOGIN
-              </Button>
+              >{t("LOGIN")}</Button>
               <Button 
                 variant="outline" 
                 className="flex-1 border-primary text-primary hover:bg-primary/10"
                 onClick={() => setShowSignupModal(true)}
-              >
-                SIGN UP
-              </Button>
+              >{t("SIGN UP")}</Button>
             </div>
           )}
 
           <div className="space-y-3 pt-3 border-t border-border">
             <div>
-              <div className="text-sm text-muted-foreground mb-2">Language</div>
-              <Select defaultValue="en">
-                <SelectTrigger className="bg-secondary border-border">
-                  <SelectValue>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">🇬🇧</span>
-                      <span>EN</span>
-                    </div>
-                  </SelectValue>
-                </SelectTrigger>
+              <div className="text-sm text-muted-foreground mb-2">{t("Language")}</div>
+              <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
+                <SelectTrigger className="bg-secondary border-border" aria-label={t('Select language')}><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-card border-border z-[100]">
-                  <SelectItem value="en">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">🇬🇧</span>
-                      <span>English</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="es">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">🇪🇸</span>
-                      <span>Español</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="fr">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">🇫🇷</span>
-                      <span>Français</span>
-                    </div>
-                  </SelectItem>
+                  {supportedLanguages.map((item) => <SelectItem key={item.code} value={item.code}>{item.flag} {item.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
             <div>
-              <div className="text-sm text-muted-foreground mb-2">Currency</div>
+              <div className="text-sm text-muted-foreground mb-2">{t("Currency")}</div>
               <Select defaultValue="eur">
                 <SelectTrigger className="bg-secondary border-border">
                   <SelectValue>
@@ -256,12 +224,12 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
             </div>
 
             <div>
-              <div className="text-sm text-muted-foreground mb-2">Theme</div>
+              <div className="text-sm text-muted-foreground mb-2">{t("Theme")}</div>
               <button
                 onClick={toggleTheme}
                 className="w-full flex items-center justify-between px-3 py-2 bg-secondary border border-border rounded-md hover:bg-secondary/80"
               >
-                <span className="text-sm">{theme === "dark" ? "Dark" : "Light"}</span>
+                <span className="text-sm">{theme === "dark" ? t("Dark") : t("Light")}</span>
                 {theme === "dark" ? (
                   <Moon className="h-5 w-5 text-primary" />
                 ) : (
@@ -277,7 +245,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
       <Dialog open={showLoginModal} onOpenChange={setShowLoginModal}>
         <DialogContent className="bg-card border-border max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-center text-xl font-bold">LOGIN TO YOUR ACCOUNT</DialogTitle>
+            <DialogTitle className="text-center text-xl font-bold">{t("LOGIN TO YOUR ACCOUNT")}</DialogTitle>
           </DialogHeader>
           
           <form onSubmit={handleLogin} className="space-y-4 mt-4">
@@ -285,7 +253,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               <div>
                 <Input 
                   type="email"
-                  placeholder="Email address"
+                  placeholder={t("Email address")}
                   className="bg-secondary border-border"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
@@ -297,7 +265,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               <div className="relative">
                 <Input 
                   type={showPassword ? "text" : "password"}
-                  placeholder="Password"
+                  placeholder={t("Password")}
                   className="bg-secondary border-border pr-10"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
@@ -317,13 +285,11 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                 {errors.password && <p className="text-sm text-red-700 mt-1">{errors.password}</p>}
               </div>
 
-              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                LOGIN
-              </Button>
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">{t("LOGIN")}</Button>
             </div>
 
             <div className="text-center pt-4 border-t border-border">
-              <p className="text-sm text-muted-foreground mb-2">DON'T HAVE AN ACCOUNT?</p>
+              <p className="text-sm text-muted-foreground mb-2">{t("DON'T HAVE AN ACCOUNT?")}</p>
               <Button 
                 type="button"
                 variant="link" 
@@ -332,9 +298,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                   setShowLoginModal(false);
                   setShowSignupModal(true);
                 }}
-              >
-                SIGN UP
-              </Button>
+              >{t("SIGN UP")}</Button>
             </div>
           </form>
         </DialogContent>
@@ -344,7 +308,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
       <Dialog open={showSignupModal} onOpenChange={setShowSignupModal}>
         <DialogContent className="bg-card border-border max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-center text-xl font-bold">CREATE AN ACCOUNT</DialogTitle>
+            <DialogTitle className="text-center text-xl font-bold">{t("CREATE AN ACCOUNT")}</DialogTitle>
           </DialogHeader>
           
           <form onSubmit={handleSignup} className="space-y-4 mt-4">
@@ -352,7 +316,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               <div>
                 <Input 
                   type="text"
-                  placeholder="First Name *"
+                  placeholder={t("First Name *")}
                   className="bg-secondary border-border"
                   value={signupFirstName}
                   onChange={(e) => setSignupFirstName(e.target.value)}
@@ -363,7 +327,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               <div>
                 <Input 
                   type="text"
-                  placeholder="Last Name *"
+                  placeholder={t("Last Name *")}
                   className="bg-secondary border-border"
                   value={signupLastName}
                   onChange={(e) => setSignupLastName(e.target.value)}
@@ -376,7 +340,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
             <div>
               <Input 
                 type="email"
-                placeholder="Email *"
+                placeholder={t("Email *")}
                 className="bg-secondary border-border"
                 value={signupEmail}
                 onChange={(e) => setSignupEmail(e.target.value)}
@@ -388,7 +352,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
             <div className="relative">
               <Input 
                 type={showPassword ? "text" : "password"}
-                placeholder="Password *"
+                placeholder={t("Password *")}
                 className="bg-secondary border-border pr-10"
                 value={signupPassword}
                 onChange={(e) => setSignupPassword(e.target.value)}
@@ -412,7 +376,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
               <Ticket className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 type="text"
-                placeholder="Promocode (optional)"
+                placeholder={t("Promocode (optional)")}
                 className="bg-secondary border-border pl-10"
                 value={signupPromocode}
                 onChange={(e) => setSignupPromocode(e.target.value.toUpperCase())}
@@ -421,14 +385,10 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
 
             <div className="flex items-start gap-2 pt-2">
               <Checkbox id="terms" required className="mt-1" />
-              <label htmlFor="terms" className="text-xs text-muted-foreground">
-                I am over 18 years of age and I accept these Legal Terms & Conditions and Privacy Policy.
-              </label>
+              <label htmlFor="terms" className="text-xs text-muted-foreground">{t("I am over 18 years of age and I accept these Legal Terms & Conditions and Privacy Policy.")}</label>
             </div>
 
-            <Button type="submit" className="w-full bg-success hover:bg-success/90 text-success-foreground font-semibold">
-              SIGN UP!
-            </Button>
+            <Button type="submit" className="w-full bg-success hover:bg-success/90 text-success-foreground font-semibold">{t("SIGN UP!")}</Button>
 
             <button 
               type="button"
@@ -437,9 +397,7 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
                 setShowSignupModal(false);
                 setShowLoginModal(true);
               }}
-            >
-              I ALREADY HAVE AN ACCOUNT
-            </button>
+            >{t("I ALREADY HAVE AN ACCOUNT")}</button>
           </form>
         </DialogContent>
       </Dialog>

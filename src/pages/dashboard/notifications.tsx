@@ -1,3 +1,4 @@
+import { dateLocales } from '@/i18n/dateLocales';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { useCustomerData } from '@/hooks/useCustomerData';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,7 +24,7 @@ const getNotificationIcon = (type: string) => {
 
 const NotificationsPage = () => {
   const { notifications, isLoading, markNotificationRead } = useCustomerData();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   if (isLoading) {
     return (
@@ -98,7 +99,7 @@ const NotificationsPage = () => {
                               {notification.title}
                             </h3>
                             <span className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+                              {formatDistanceToNow(new Date(notification.created_at), { locale: dateLocales[language], addSuffix: true })}
                             </span>
                           </div>
                           {notification.message && (
@@ -133,7 +134,7 @@ const NotificationsPage = () => {
                               {notification.title}
                             </h3>
                             <span className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
+                              {formatDistanceToNow(new Date(notification.created_at), { locale: dateLocales[language], addSuffix: true })}
                             </span>
                           </div>
                           {notification.message && (

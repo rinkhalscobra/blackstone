@@ -106,7 +106,7 @@ export function BulkAssignAgentsDialog({
       const supervisor = supervisors.find(s => s.id === selectedSupervisor);
       const supervisorName = supervisor 
         ? `${supervisor.first_name || ''} ${supervisor.last_name || ''}`.trim() || supervisor.email
-        : 'Supervisor';
+        : t("Supervisor");
 
       toast({
         title: t('common.success'),
@@ -140,14 +140,14 @@ export function BulkAssignAgentsDialog({
     if (agent.first_name || agent.last_name) {
       return `${agent.first_name || ''} ${agent.last_name || ''}`.trim();
     }
-    return agent.username || agent.email || 'Unknown';
+    return agent.username || agent.email || t("Unknown");
   };
 
   const getSupervisorDisplayName = (supervisor: Supervisor) => {
     if (supervisor.first_name || supervisor.last_name) {
       return `${supervisor.first_name || ''} ${supervisor.last_name || ''}`.trim();
     }
-    return supervisor.email || 'Unknown';
+    return supervisor.email || t("Unknown");
   };
 
   return (

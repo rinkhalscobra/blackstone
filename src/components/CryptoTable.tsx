@@ -23,7 +23,7 @@ const CryptoTable = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState('top');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const filters = [
     { key: 'top', label: t('crypto.top') },
@@ -128,7 +128,7 @@ const CryptoTable = () => {
             <div className="flex items-center gap-4">
               {lastUpdated && (
                 <span className="text-xs text-muted-foreground">
-                  {t('crypto.updated')}: {lastUpdated.toLocaleTimeString()}
+                  {t('crypto.updated')}: {lastUpdated.toLocaleTimeString(language)}
                 </span>
               )}
               <Button 

@@ -58,18 +58,18 @@ const Navigation = ({ landing = false, solid = false }: NavigationProps) => {
   ];
 
   const landingLinks = [
-    { target: "recovery", label: "Recovery" },
-    { target: "located-funds", label: "Located Funds" },
-    { target: "cases", label: "Cases" },
-    { target: "pricing", label: "Pricing" },
-    { target: "contact", label: "Contact" },
+    { target: "recovery", label: t("Recovery") },
+    { target: "located-funds", label: t("Located Funds") },
+    { target: "cases", label: t("Cases") },
+    { target: "pricing", label: t("Pricing") },
+    { target: "contact", label: t("Contact") },
   ];
 
   // Authenticated user links
   const userLinks: Array<{ to: string; label: string; icon: LucideIcon; badge?: number }> = [
     { to: "/dashboard", label: t('nav.dashboard'), icon: LayoutDashboard },
     { to: "/dashboard/messages", label: t('nav.messages'), icon: MessageCircle, badge: unreadMessages },
-    { to: "/dashboard/funds", label: "Located Funds", icon: BadgeDollarSign },
+    { to: "/dashboard/funds", label: t("Located Funds"), icon: BadgeDollarSign },
     { to: "/dashboard/wallet", label: t('nav.wallet'), icon: Wallet },
     { to: "/dashboard/transactions", label: t('nav.transactions'), icon: FileText },
     { to: "/dashboard/case", label: t('nav.myCase'), icon: Shield },
@@ -217,9 +217,7 @@ const Navigation = ({ landing = false, solid = false }: NavigationProps) => {
                         <>
                           <DropdownMenuItem asChild>
                             <Link to="/dashboard/funds" className="cursor-pointer flex items-center gap-2">
-                              <BadgeDollarSign className="h-4 w-4" />
-                              Located Funds
-                            </Link>
+                              <BadgeDollarSign className="h-4 w-4" />{t("Located Funds")}</Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
                             <Link to="/dashboard/wallet" className="cursor-pointer flex items-center gap-2">

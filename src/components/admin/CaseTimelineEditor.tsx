@@ -1,3 +1,4 @@
+import { dateLocales } from '@/i18n/dateLocales';
 import { useCallback, useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -79,7 +80,7 @@ const getEventColor = (eventType: string) => {
 
 const CaseTimelineEditor = ({ customerId, caseNumber }: CaseTimelineEditorProps) => {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -153,7 +154,7 @@ const CaseTimelineEditor = ({ customerId, caseNumber }: CaseTimelineEditorProps)
             {t('dialogs.caseTimeline')}
           </CardTitle>
           {caseNumber && (
-            <p className="text-xs text-muted-foreground mt-1">Case #{caseNumber}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Case #")}{caseNumber}</p>
           )}
         </div>
         <AddTimelineEventDialog customerId={customerId} onSuccess={fetchEvents}>
@@ -195,7 +196,7 @@ const CaseTimelineEditor = ({ customerId, caseNumber }: CaseTimelineEditorProps)
                           {event.event_type.replace('_', ' ')}
                         </Badge>
                         <span className="text-xs text-muted-foreground whitespace-nowrap">
-                          {format(new Date(event.created_at), 'MMM d, yyyy HH:mm')}
+                          {format(new Date(event.created_at), "PPp", { locale: dateLocales[language] })}
                         </span>
                       </div>
                       <p className="break-words text-sm font-medium">{event.title}</p>

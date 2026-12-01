@@ -20,7 +20,7 @@ const CryptoSearch = ({ onSelect, showPriceDetails = true, className }: CryptoSe
   const [priceData, setPriceData] = useState<CryptoPrice | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingPrice, setLoadingPrice] = useState(false);
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   useEffect(() => {
     const searchTimeout = setTimeout(async () => {
@@ -142,7 +142,7 @@ const CryptoSearch = ({ onSelect, showPriceDetails = true, className }: CryptoSe
                 <div>
                   <p className="text-sm text-muted-foreground">{t('crypto.currentPrice')}</p>
                   <p className="text-2xl font-bold">
-                    ${priceData.current_price.toLocaleString(undefined, {
+                    ${priceData.current_price.toLocaleString(language, {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: priceData.current_price < 1 ? 6 : 2
                     })}

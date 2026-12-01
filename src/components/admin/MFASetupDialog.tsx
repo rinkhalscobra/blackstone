@@ -80,7 +80,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
     } catch (error: any) {
       toast({
         title: t('common.error'),
-        description: error.message || 'Failed to initiate MFA setup',
+        description: error.message || t("Failed to initiate MFA setup"),
         variant: 'destructive',
       });
     } finally {
@@ -113,13 +113,13 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
         onStatusChange?.(true);
         toast({
           title: t('common.success'),
-          description: 'Two-factor authentication has been enabled',
+          description: t("Two-factor authentication has been enabled"),
         });
       }
     } catch (error: any) {
       toast({
         title: t('common.error'),
-        description: error.message || 'Invalid verification code',
+        description: error.message || t("Invalid verification code"),
         variant: 'destructive',
       });
     } finally {
@@ -131,7 +131,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
     if (verificationCode.length < 6) {
       toast({
         title: t('common.error'),
-        description: 'Please enter a valid code',
+        description: t("Please enter a valid code"),
         variant: 'destructive',
       });
       return;
@@ -152,13 +152,13 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
         onStatusChange?.(false);
         toast({
           title: t('common.success'),
-          description: 'Two-factor authentication has been disabled',
+          description: t("Two-factor authentication has been disabled"),
         });
       }
     } catch (error: any) {
       toast({
         title: t('common.error'),
-        description: error.message || 'Invalid code',
+        description: error.message || t("Invalid code"),
         variant: 'destructive',
       });
     } finally {
@@ -170,7 +170,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
     navigator.clipboard.writeText(text);
     toast({
       title: t('common.copied'),
-      description: 'Copied to clipboard',
+      description: t("Copied to clipboard"),
     });
   };
 
@@ -189,7 +189,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
             {t('auth.twoFactorAuth')}
           </DialogTitle>
           <DialogDescription>
-            {t('admin.mfaDescription') || 'Secure your account with Google Authenticator'}
+            {t('admin.mfaDescription') || t("Secure your account with Google Authenticator")}
           </DialogDescription>
         </DialogHeader>
 
@@ -222,7 +222,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                       </div>
                     </div>
                     <Badge variant={mfaEnabled ? 'default' : 'secondary'}>
-                      {mfaEnabled ? 'Active' : 'Inactive'}
+                      {mfaEnabled ? t("Active") : t("Inactive")}
                     </Badge>
                   </div>
                 </Card>
@@ -233,9 +233,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                     className="w-full"
                     onClick={() => setStep('disable')}
                   >
-                    <ShieldOff className="h-4 w-4 mr-2" />
-                    Disable Two-Factor Authentication
-                  </Button>
+                    <ShieldOff className="h-4 w-4 mr-2" />{t("Disable Two-Factor Authentication")}</Button>
                 ) : (
                   <Button 
                     className="w-full"
@@ -243,9 +241,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                     disabled={loading}
                   >
                     {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    <ShieldCheck className="h-4 w-4 mr-2" />
-                    Enable Two-Factor Authentication
-                  </Button>
+                    <ShieldCheck className="h-4 w-4 mr-2" />{t("Enable Two-Factor Authentication")}</Button>
                 )}
               </div>
             )}
@@ -254,18 +250,16 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
             {step === 'setup' && (
               <div className="space-y-4">
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Scan this QR code with Google Authenticator or any TOTP app:
-                  </p>
+                  <p className="text-sm text-muted-foreground mb-4">{t("Scan this QR code with Google Authenticator or any TOTP app:")}</p>
                   {qrCodeUrl && (
                     <div className="inline-block p-4 bg-white rounded-lg">
-                      <img src={qrCodeUrl} alt="QR Code" className="w-48 h-48" />
+                      <img src={qrCodeUrl} alt={t("QR Code")} className="w-48 h-48" />
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Or enter this secret manually:</Label>
+                  <Label>{t("Or enter this secret manually:")}</Label>
                   <div className="flex gap-2">
                     <Input value={secret} readOnly className="font-mono text-sm" />
                     <Button variant="outline" size="icon" onClick={() => copyToClipboard(secret)}>
@@ -275,7 +269,7 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Backup Codes (save these somewhere safe):</Label>
+                  <Label>{t("Backup Codes (save these somewhere safe):")}</Label>
                   <div className="grid grid-cols-2 gap-2 p-3 bg-muted rounded-lg">
                     {backupCodes.map((code, i) => (
                       <code key={i} className="text-xs font-mono">{code}</code>
@@ -287,25 +281,19 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                     className="w-full"
                     onClick={() => copyToClipboard(backupCodes.join('\n'))}
                   >
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copy All Backup Codes
-                  </Button>
+                    <Copy className="h-4 w-4 mr-2" />{t("Copy All Backup Codes")}</Button>
                 </div>
 
-                <Button className="w-full" onClick={() => setStep('verify')}>
-                  I've saved my backup codes, continue
-                </Button>
+                <Button className="w-full" onClick={() => setStep('verify')}>{t("I've saved my backup codes, continue")}</Button>
               </div>
             )}
 
             {/* Verify View */}
             {step === 'verify' && (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Enter the 6-digit code from your authenticator app to verify setup:
-                </p>
+                <p className="text-sm text-muted-foreground">{t("Enter the 6-digit code from your authenticator app to verify setup:")}</p>
                 <div className="space-y-2">
-                  <Label>Verification Code</Label>
+                  <Label>{t("Verification Code")}</Label>
                   <Input
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -315,17 +303,13 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" className="flex-1" onClick={() => setStep('setup')}>
-                    Back
-                  </Button>
+                  <Button variant="outline" className="flex-1" onClick={() => setStep('setup')}>{t("Back")}</Button>
                   <Button 
                     className="flex-1" 
                     onClick={verifyAndEnable}
                     disabled={loading || verificationCode.length !== 6}
                   >
-                    {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    Verify & Enable
-                  </Button>
+                    {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{t("Verify & Enable")}</Button>
                 </div>
               </div>
             )}
@@ -333,31 +317,25 @@ export const MFASetupDialog = ({ onStatusChange }: MFASetupDialogProps) => {
             {/* Disable View */}
             {step === 'disable' && (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Enter a code from your authenticator app or a backup code to disable 2FA:
-                </p>
+                <p className="text-sm text-muted-foreground">{t("Enter a code from your authenticator app or a backup code to disable 2FA:")}</p>
                 <div className="space-y-2">
-                  <Label>Verification Code</Label>
+                  <Label>{t("Verification Code")}</Label>
                   <Input
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value.toUpperCase())}
-                    placeholder="000000 or XXXX-XXXX"
+                  placeholder={t('000000 or XXXX-XXXX')}
                     className="text-center font-mono"
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" className="flex-1" onClick={() => setStep('status')}>
-                    Cancel
-                  </Button>
+                  <Button variant="outline" className="flex-1" onClick={() => setStep('status')}>{t("Cancel")}</Button>
                   <Button 
                     variant="destructive"
                     className="flex-1" 
                     onClick={disableMfa}
                     disabled={loading || verificationCode.length < 6}
                   >
-                    {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    Disable 2FA
-                  </Button>
+                    {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}{t("Disable 2FA")}</Button>
                 </div>
               </div>
             )}

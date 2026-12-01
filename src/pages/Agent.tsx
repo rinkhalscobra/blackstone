@@ -37,7 +37,7 @@ const Agent = () => {
   const userId = user?.id;
   const { userRole } = useAdmin();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [customers, setCustomers] = useState<CustomerProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -69,11 +69,11 @@ const Agent = () => {
       if (error) throw error;
       setCustomers(data || []);
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      toast({ title: t("Error"), description: error.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
-  }, [userId, toast]);
+  }, [userId, toast, t]);
 
   useEffect(() => {
     if (userId && userRole === 'agent') void fetchAgentData();
@@ -252,13 +252,13 @@ const Agent = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        {customer.created_at ? new Date(customer.created_at).toLocaleDateString() : '-'}
+                        {customer.created_at ? new Date(customer.created_at).toLocaleDateString(language) : '-'}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex gap-1 sm:gap-2 justify-end">
                           <CreateNotificationDialog
                             userId={customer.id}
-                            userName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Customer'}
+                            userName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || t("Customer")}
                           >
                             <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-2">
                               <Bell className="h-4 w-4" />

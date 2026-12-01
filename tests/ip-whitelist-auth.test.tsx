@@ -23,6 +23,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/utils/validateStaffIP', () => ({ validateStaffIP: mock.validateStaffIP }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mock.toast }) }));
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 
 const user = { id: 'staff', email: 'staff@example.com' };
 const session = { user, access_token: 'token' };
@@ -42,7 +43,7 @@ beforeEach(() => {
   mock.validateStaffIP.mockResolvedValue(undefined);
 });
 
-const mount = () => renderHook(useAuth, children => <AuthProvider>{children}</AuthProvider>);
+const mount = () => renderHook(useAuth, children => <LanguageProvider><AuthProvider>{children}</AuthProvider></LanguageProvider>);
 
 it('keeps staff out of authenticated routes until IP validation succeeds', async () => {
   let allow: () => void;

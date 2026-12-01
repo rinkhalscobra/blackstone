@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
-import { translations, Language } from '@/i18n/translations';
-
-type TranslationValue = string | { [key: string]: TranslationValue };
+import { Language } from '@/i18n/translations';
+import { translate, type TranslationParams } from '@/i18n/translate';
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: TranslationParams) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -26,29 +25,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     setLanguageState(lang);
   }, []);
 
-  const t = useCallback((key: string): string => {
-    const keys = key.split('.');
-    let value: TranslationValue = translations[language];
-    
-    for (const k of keys) {
-      if (typeof value === 'object' && value !== null && k in value) {
-        value = (value as { [key: string]: TranslationValue })[k];
-      } else {
-        // Fallback to English
-        value = translations.en;
-        for (const fallbackKey of keys) {
-          if (typeof value === 'object' && value !== null && fallbackKey in value) {
-            value = (value as { [key: string]: TranslationValue })[fallbackKey];
-          } else {
-            return key; // Return key if translation not found
-          }
-        }
-        break;
-      }
-    }
-    
-    return typeof value === 'string' ? value : key;
-  }, [language]);
+  const t = useCallback((key: string, params?: TranslationParams): string =>
+    translate(language, key, params), [language]);
 
   const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
 

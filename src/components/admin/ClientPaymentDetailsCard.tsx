@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, CreditCard, Landmark, Loader2, Save, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -123,6 +124,9 @@ const cleanDetails = (details: PaymentDetails): PaymentDetails =>
   Object.fromEntries(Object.entries(details).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value));
 
 export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string }) => {
+  const { t } = useLanguage();
+  const translateRef = useRef(t);
+  translateRef.current = t;
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedMethod, setSelectedMethod] = useState<DepositPaymentMethod>("crypto_wallet");
@@ -148,7 +152,7 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
 
       if (cancelled) return;
       if (error) {
-        toast({ title: "Could not load payment details", description: error.message, variant: "destructive" });
+        toast({ title: translateRef.current("Could not load payment details"), description: error.message, variant: "destructive" });
       } else {
         const nextDetails = emptyDetails();
         const nextActive = emptyActive();
@@ -175,11 +179,11 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
 
   const validate = (method: DepositPaymentMethod, details: PaymentDetails): string | null => {
     if (method === "crypto_wallet" && (!details.asset || !details.network || !details.wallet_address)) {
-      return "Asset, network, and destination wallet address are required.";
+      return t("Asset, network, and destination wallet address are required.");
     }
     if ((method === "bank_transfer" || method === "wire_transfer") &&
       (!details.beneficiary_name || !details.bank_name || (!details.iban && !details.account_number))) {
-      return "Beneficiary, bank name, and either an IBAN or account number are required.";
+      return t("Beneficiary, bank name, and either an IBAN or account number are required.");
     }
     if (method === "wire_transfer" && !details.swift_bic) {
       return "A SWIFT / BIC code is required for international wires.";
@@ -189,7 +193,7 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
         const url = new URL(details.payment_url || "");
         if (url.protocol !== "https:") throw new Error();
       } catch {
-        return "Enter a valid HTTPS secure payment link.";
+        return t("Enter a valid HTTPS secure payment link.");
       }
     }
     return null;
@@ -200,7 +204,7 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
     if (activeByMethod[method]) {
       const validationError = validate(method, details);
       if (validationError) {
-        toast({ title: "Check payment details", description: validationError, variant: "destructive" });
+        toast({ title: t("Check payment details"), description: validationError, variant: "destructive" });
         return;
       }
     }
@@ -217,10 +221,10 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
       }, { onConflict: "customer_id,method" });
 
     if (error) {
-      toast({ title: "Could not save payment details", description: error.message, variant: "destructive" });
+      toast({ title: t("Could not save payment details"), description: error.message, variant: "destructive" });
     } else {
       setDetailsByMethod((current) => ({ ...current, [method]: details }));
-      toast({ title: "Payment details saved", description: `${selectedConfig.label} instructions are now available to this client.` });
+      toast({ title: t("Payment details saved"), description: t('{method} instructions are now available to this client.', { method: t(selectedConfig.label) }) });
     }
     setSaving(null);
   };
@@ -228,22 +232,19 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
   return (
     <Card className="bg-card border-border">
       <CardHeader>
-        <CardTitle>Client deposit instructions</CardTitle>
-        <CardDescription>
-          Configure the destination wallet, bank accounts, and secure card link shown only to this client.
-        </CardDescription>
+        <CardTitle>{t("Client deposit instructions")}</CardTitle>
+        <CardDescription>{t("Configure the destination wallet, bank accounts, and secure card link shown only to this client.")}</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
           <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading payment details…
-          </div>
+            <Loader2 className="mr-2 h-5 w-5 animate-spin" />{t("Loading payment details…")}</div>
         ) : (
           <Tabs value={selectedMethod} onValueChange={(value) => setSelectedMethod(value as DepositPaymentMethod)}>
             <TabsList className="mb-6 grid h-auto w-full grid-cols-2 gap-1 lg:grid-cols-4">
               {METHODS.map(({ id, label, icon: Icon }) => (
                 <TabsTrigger key={id} value={id} className="gap-2">
-                  <Icon className="h-4 w-4" /> {label}
+                  <Icon className="h-4 w-4" /> {t(label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -252,11 +253,11 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
               <TabsContent key={config.id} value={config.id} className="space-y-5">
                 <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-muted/30 p-4 sm:flex-row sm:items-center">
                   <div>
-                    <p className="font-medium">{config.label}</p>
-                    <p className="text-sm text-muted-foreground">{config.description}</p>
+                    <p className="font-medium">{t(config.label)}</p>
+                    <p className="text-sm text-muted-foreground">{t(config.description)}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Label htmlFor={`${config.id}-active`}>Available to client</Label>
+                    <Label htmlFor={`${config.id}-active`}>{t("Available to client")}</Label>
                     <Switch
                       id={`${config.id}-active`}
                       checked={activeByMethod[config.id]}
@@ -268,13 +269,13 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
                 <div className="grid gap-4 md:grid-cols-2">
                   {config.fields.map((field) => (
                     <div key={field.key} className={`space-y-2 ${field.fullWidth ? "md:col-span-2" : ""}`}>
-                      <Label htmlFor={`${config.id}-${field.key}`}>{field.label}</Label>
+                      <Label htmlFor={`${config.id}-${field.key}`}>{t(field.label)}</Label>
                       {field.multiline ? (
                         <Textarea
                           id={`${config.id}-${field.key}`}
                           value={detailsByMethod[config.id][field.key] || ""}
                           onChange={(event) => updateField(config.id, field.key, event.target.value)}
-                          placeholder={field.placeholder}
+                          placeholder={field.placeholder ? t(field.placeholder) : undefined}
                           rows={3}
                         />
                       ) : (
@@ -283,7 +284,7 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
                           type={field.key === "payment_url" ? "url" : "text"}
                           value={detailsByMethod[config.id][field.key] || ""}
                           onChange={(event) => updateField(config.id, field.key, event.target.value)}
-                          placeholder={field.placeholder}
+                          placeholder={field.placeholder ? t(field.placeholder) : undefined}
                           autoComplete="off"
                         />
                       )}
@@ -293,8 +294,7 @@ export const ClientPaymentDetailsCard = ({ customerId }: { customerId: string })
 
                 <div className="flex justify-end">
                   <Button onClick={() => saveMethod(config.id)} disabled={saving !== null}>
-                    {saving === config.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                    Save {config.label.toLowerCase()}
+                    {saving === config.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{t("Save")}{config.label.toLowerCase()}
                   </Button>
                 </div>
               </TabsContent>

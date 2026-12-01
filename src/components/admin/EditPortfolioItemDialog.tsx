@@ -35,7 +35,7 @@ export const EditPortfolioItemDialog = ({ portfolioItem, onSuccess, children }: 
   const [fetchingPrice, setFetchingPrice] = useState(false);
   const [livePrice, setLivePrice] = useState<number | null>(null);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   // Fetch live price when dialog opens
   useEffect(() => {
@@ -159,7 +159,7 @@ export const EditPortfolioItemDialog = ({ portfolioItem, onSuccess, children }: 
                 <>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t('portfolio.livePrice')}:</span>
-                    <span className="font-medium">{formatEuro(livePrice)} / {portfolioItem.crypto_symbol}</span>
+                    <span className="font-medium">{formatEuro(livePrice, language)} / {portfolioItem.crypto_symbol}</span>
                   </div>
                   {calculatedQuantity && calculatedQuantity > 0 && (
                     <div className="flex justify-between text-sm">
@@ -213,9 +213,9 @@ export const EditPortfolioItemDialog = ({ portfolioItem, onSuccess, children }: 
               <p className="text-sm font-medium text-center mb-3">{t('portfolio.confirmCalculation')}</p>
               
               <div className="flex items-center justify-center gap-2 text-lg font-mono">
-                <span>{formatEuro(parseFloat(amountEUR))}</span>
+                <span>{formatEuro(parseFloat(amountEUR), language)}</span>
                 <span className="text-muted-foreground">÷</span>
-                <span>{formatEuro(livePrice!)}/{portfolioItem.crypto_symbol}</span>
+                <span>{formatEuro(livePrice!, language)}/{portfolioItem.crypto_symbol}</span>
               </div>
               
               <div className="flex items-center justify-center gap-2 text-xl font-bold text-primary">

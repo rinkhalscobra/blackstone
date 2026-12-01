@@ -57,7 +57,7 @@ export function EditStaffNameDialog({
 
       toast({
         title: t('common.success'),
-        description: 'Profile updated successfully',
+        description: t("Profile updated successfully"),
       });
       setOpen(false);
       onSuccess();
@@ -90,10 +90,8 @@ export function EditStaffNameDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{t('common.edit')} Profile</DialogTitle>
-          <DialogDescription>
-            Update the name and username for this staff member.
-          </DialogDescription>
+          <DialogTitle>{t('common.edit')} {t("Profile")}</DialogTitle>
+          <DialogDescription>{t("Update the name and username for this staff member.")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
@@ -103,7 +101,7 @@ export function EditStaffNameDialog({
                 id="firstName"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="First name"
+                placeholder={t("First name")}
               />
             </div>
             <div className="grid gap-2">
@@ -112,7 +110,7 @@ export function EditStaffNameDialog({
                 id="lastName"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="Last name"
+                placeholder={t("Last name")}
               />
             </div>
             <div className="grid gap-2">
@@ -121,7 +119,7 @@ export function EditStaffNameDialog({
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Username"
+                placeholder={t("Username")}
               />
             </div>
           </div>

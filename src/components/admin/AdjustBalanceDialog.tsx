@@ -26,7 +26,7 @@ const AdjustBalanceDialog = ({
   children 
 }: AdjustBalanceDialogProps) => {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [adjustmentType, setAdjustmentType] = useState<'credit' | 'debit'>('credit');
@@ -57,7 +57,7 @@ const AdjustBalanceDialog = ({
 
       toast({ 
         title: t('dialogs.balanceUpdated'), 
-        description: `${adjustmentType === 'credit' ? t('dialogs.added') : t('dialogs.deducted')} ${formatCurrency(numAmount, currency)}`
+        description: `${adjustmentType === 'credit' ? t('dialogs.added') : t('dialogs.deducted')} ${formatCurrency(numAmount, currency, language)}`
       });
       
       setOpen(false);
@@ -92,7 +92,7 @@ const AdjustBalanceDialog = ({
           <div className="p-4 bg-secondary rounded-lg">
             <p className="text-sm text-muted-foreground">{t('dialogs.currentBalance')}</p>
             <p className="text-2xl font-bold text-primary">
-              {formatCurrency(currentBalance, currency)}
+              {formatCurrency(currentBalance, currency, language)}
             </p>
           </div>
 
@@ -145,7 +145,7 @@ const AdjustBalanceDialog = ({
             <div className="p-3 bg-secondary/50 rounded-lg">
               <p className="text-sm text-muted-foreground">{t('dialogs.newBalance')}</p>
               <p className={`text-xl font-bold ${adjustmentType === 'credit' ? 'text-success' : 'text-destructive'}`}>
-                {formatCurrency(currentBalance + (adjustmentType === 'credit' ? parseFloat(amount) || 0 : -(parseFloat(amount) || 0)), currency)}
+                {formatCurrency(currentBalance + (adjustmentType === 'credit' ? parseFloat(amount) || 0 : -(parseFloat(amount) || 0)), currency, language)}
               </p>
             </div>
           )}

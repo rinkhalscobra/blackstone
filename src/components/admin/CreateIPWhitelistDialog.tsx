@@ -20,7 +20,7 @@ export const CreateIPWhitelistDialog = ({ onSuccess, groupId, isAdmin = false }:
   const [open, setOpen] = useState(false);
   const [ipAddress, setIpAddress] = useState('');
   const [ipVersion, setIpVersion] = useState('IPv4');
-  const [action, setAction] = useState<string>('ALLOW');
+  const [action, setAction] = useState<string>("ALLOW");
   const [subject, setSubject] = useState('STAFF');
   const [isGlobal, setIsGlobal] = useState(!groupId);
   const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ export const CreateIPWhitelistDialog = ({ onSuccess, groupId, isAdmin = false }:
       toast({ title: t('dialogs.ipRuleCreated'), description: `${ipAddress} ${t('dialogs.ipRuleFor')}` });
       setIpAddress('');
       setIpVersion('IPv4');
-      setAction('ALLOW');
+      setAction("ALLOW");
       setSubject('STAFF');
       setIsGlobal(!groupId);
       setOpen(false);
@@ -102,8 +102,8 @@ export const CreateIPWhitelistDialog = ({ onSuccess, groupId, isAdmin = false }:
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ALLOW">ALLOW</SelectItem>
-                  <SelectItem value="DENY">DENY</SelectItem>
+                  <SelectItem value="ALLOW">{t("ALLOW")}</SelectItem>
+                  <SelectItem value="DENY">{t("DENY")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -115,21 +115,17 @@ export const CreateIPWhitelistDialog = ({ onSuccess, groupId, isAdmin = false }:
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="STAFF">All Staff in Group</SelectItem>
-                <SelectItem value="EVERYONE">Everyone (Legacy)</SelectItem>
+                <SelectItem value="STAFF">{t("All Staff in Group")}</SelectItem>
+                <SelectItem value="EVERYONE">{t("Everyone (Legacy)")}</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">
-              IP restrictions only apply to staff logins (Admin, Group Admin, Supervisor, Agent). Clients can login from any IP.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("IP restrictions only apply to staff logins (Admin, Group Admin, Supervisor, Agent). Clients can login from any IP.")}</p>
           </div>
           {isAdmin && (
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div className="space-y-0.5">
-                <Label htmlFor="global-rule">Global Rule</Label>
-                <p className="text-xs text-muted-foreground">
-                  Applies to all staff from any group
-                </p>
+                <Label htmlFor="global-rule">{t("Global Rule")}</Label>
+                <p className="text-xs text-muted-foreground">{t("Applies to all staff from any group")}</p>
               </div>
               <Switch
                 id="global-rule"

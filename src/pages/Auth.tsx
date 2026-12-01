@@ -74,7 +74,7 @@ const Auth = () => {
       if (error) {
         toast({
           title: t('auth.loginFailed'),
-          description: error.message || t('auth.invalidCredentials'),
+          description: error.message ? t(error.message) : t('auth.invalidCredentials'),
           variant: 'destructive',
         });
       } else {
@@ -190,7 +190,7 @@ const Auth = () => {
             <div
               className="mb-6 grid grid-cols-2 rounded-lg bg-muted p-1"
               role="tablist"
-              aria-label="Authentication mode"
+              aria-label={t("Authentication mode")}
             >
               <button
                 type="button"

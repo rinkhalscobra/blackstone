@@ -1,3 +1,4 @@
+import { statusLabel } from '@/i18n/labels';
 import { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
 import { CustomerPagination } from '@/components/CustomerPagination';
 import { useClientPagination } from '@/hooks/useClientPagination';
@@ -56,7 +57,7 @@ const Supervisor = () => {
   const { user } = useAuth();
   const userId = user?.id;
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   
   const { role, loading } = useRoleQuery();
   const isSupervisor = role === 'supervisor';
@@ -280,7 +281,7 @@ const Supervisor = () => {
                   <div className="relative w-full sm:w-64">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={t('common.search') || 'Search clients...'}
+                      placeholder={t('common.search') || t("Search clients...")}
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
                       className="pl-9 h-9"
@@ -311,7 +312,7 @@ const Supervisor = () => {
                           </TableCell>
                           <TableCell className="text-muted-foreground hidden sm:table-cell">{u.email || 'N/A'}</TableCell>
                           <TableCell className="text-muted-foreground hidden md:table-cell">
-                            {u.last_login ? new Date(u.last_login).toLocaleDateString() : '-'}
+                            {u.last_login ? new Date(u.last_login).toLocaleDateString(language) : '-'}
                           </TableCell>
                           <TableCell>
                             <Select 
@@ -333,7 +334,7 @@ const Supervisor = () => {
                             <div className="flex gap-1 sm:gap-2 justify-end flex-wrap">
                               <CreateNotificationDialog
                                 userId={u.id}
-                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || 'User'}
+                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || t("User")}
                               >
                                 <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-2">
                                   <Bell className="h-4 w-4" />
@@ -350,7 +351,7 @@ const Supervisor = () => {
                               </Button>
                               <DeleteUserDialog
                                 userId={u.id}
-                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'User'}
+                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || t("User")}
                                 onSuccess={fetchData}
                               />
 
@@ -409,16 +410,16 @@ const Supervisor = () => {
                           <TableCell className="text-muted-foreground hidden md:table-cell">{u.phone || '-'}</TableCell>
                           <TableCell>
                             <Badge className={`${statusColors[u.status || 'active']} border`}>
-                              {(u.status || 'active').toUpperCase()}
+                              {statusLabel(u.status || 'active', t)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground hidden lg:table-cell">
-                            {u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}
+                            {u.created_at ? new Date(u.created_at).toLocaleDateString(language) : '-'}
                           </TableCell>
                           <TableCell>
                             <AgentClientsDialog
                               agentId={u.id}
-                              agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'Agent'}
+                              agentName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || t("Agent")}
                               count={assignedCountByAgent.get(u.id) || 0}
                             />
                           </TableCell>
@@ -426,7 +427,7 @@ const Supervisor = () => {
                             <div className="flex gap-1 sm:gap-2 justify-end flex-wrap">
                               <CreateNotificationDialog
                                 userId={u.id}
-                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Agent'}
+                                userName={`${u.first_name || ''} ${u.last_name || ''}`.trim() || t("Agent")}
                               >
                                 <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-2">
                                   <Bell className="h-4 w-4" />

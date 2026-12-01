@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from '@/i18n/labels';
 import { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useClientPagination } from '@/hooks/useClientPagination';
@@ -16,8 +17,8 @@ import { TransactionPaymentDetailsDialog } from '@/components/admin/TransactionP
 import { TransactionReviewDialog } from '@/components/admin/TransactionReviewDialog';
 import type { Json } from '@/integrations/supabase/types';
 
-const formatTransactionAmount = (amount: number, currency: string) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'EUR' }).format(amount);
+const formatTransactionAmount = (amount: number, currency: string, language: string) =>
+  new Intl.NumberFormat(language, { style: 'currency', currency: currency || 'EUR' }).format(amount);
 
 interface Transaction {
   id: string;
@@ -58,7 +59,7 @@ export const PendingTransactions = ({
   const navigate = useNavigate();
   const { user } = useAuth();
   const userId = user?.id;
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
   const [type, setType] = useState('all');
@@ -163,7 +164,7 @@ export const PendingTransactions = ({
     return (
       <Card className={className}>
         <CardHeader>
-          <CardTitle className="text-sm">{t('transactions.pending') || 'Pending Transactions'}</CardTitle>
+          <CardTitle className="text-sm">{t('transactions.pending') || t("Pending Transactions")}</CardTitle>
         </CardHeader>
         <CardContent className="flex justify-center py-8" role="status" aria-label={t('common.loading')}>
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -187,7 +188,7 @@ export const PendingTransactions = ({
     <Card className={className}>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border">
         <CardTitle className="text-base flex items-center gap-2">
-          {t('transactions.pending') || 'Pending Transactions'}
+          {t('transactions.pending') || t("Pending Transactions")}
           <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-700">
             {transactions.length}
           </Badge>
@@ -201,7 +202,7 @@ export const PendingTransactions = ({
             <SelectTrigger className="h-9 w-44" aria-label={t('transactions.allTypes')}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t('transactions.allTypes')}</SelectItem>
-              <SelectItem value="deposit">{t('transactions.deposits')}</SelectItem>
+              <SelectItem value={"deposit"}>{t('transactions.deposits')}</SelectItem>
               <SelectItem value="withdraw">{t('transactions.withdrawals')}</SelectItem>
             </SelectContent>
           </Select>
@@ -232,10 +233,10 @@ export const PendingTransactions = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium capitalize">{tx.type}</span>
                   <span className="font-bold text-primary">
-                    {formatTransactionAmount(tx.amount, tx.currency)}
+                    {formatTransactionAmount(tx.amount, tx.currency, language)}
                   </span>
                   <Badge variant="outline" className="text-xs">
-                    {tx.method.replace('_', ' ')}
+                    {paymentMethodLabel(tx.method, t)}
                   </Badge>
                   {tx.crypto_symbol && tx.quantity ? (
                     <Badge variant="secondary" className="text-xs">
@@ -249,7 +250,7 @@ export const PendingTransactions = ({
                   {tx.customer?.email && ` • ${tx.customer.email}`}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {tx.created_at && new Date(tx.created_at).toLocaleString()}
+                  {tx.created_at && new Date(tx.created_at).toLocaleString(language)}
                 </div>
               </div>
 
@@ -266,19 +267,19 @@ export const PendingTransactions = ({
                   variant="outline"
                   className="h-8 w-8 p-0"
                   onClick={() => navigate(`/customer/${tx.customer_id}`)}
-                  title="Open client record"
-                  aria-label="Open client record"
+                  title={t("Open client record")}
+                  aria-label={t("Open client record")}
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
                 <TransactionReviewDialog transaction={tx} action="approved" onReviewed={fetchTransactions}>
-                  <Button size="sm" variant="outline" aria-label="Approve" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-green-500/30 bg-green-500/20 text-green-700 hover:bg-green-500/30 hover:text-green-700">
-                    <Check className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Approve</span>
+                  <Button size="sm" variant="outline" aria-label={t("Approve")} className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-green-500/30 bg-green-500/20 text-green-700 hover:bg-green-500/30 hover:text-green-700">
+                    <Check className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">{t("Approve")}</span>
                   </Button>
                 </TransactionReviewDialog>
                 <TransactionReviewDialog transaction={tx} action="rejected" onReviewed={fetchTransactions}>
-                  <Button size="sm" variant="outline" aria-label="Reject" className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-red-500/30 bg-red-500/20 text-red-700 hover:bg-red-500/30 hover:text-red-700">
-                    <X className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Reject</span>
+                  <Button size="sm" variant="outline" aria-label={t("Reject")} className="h-8 w-8 p-0 sm:w-auto sm:px-3 border-red-500/30 bg-red-500/20 text-red-700 hover:bg-red-500/30 hover:text-red-700">
+                    <X className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">{t("Reject")}</span>
                   </Button>
                 </TransactionReviewDialog>
               </div>

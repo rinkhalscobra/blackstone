@@ -1,3 +1,5 @@
+import { paymentMethodLabel } from '@/i18n/labels';
+import { dateLocales } from '@/i18n/dateLocales';
 import { ArrowDownRight, ArrowUpRight, MessageSquareText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -25,12 +27,9 @@ interface TransactionListProps {
   showAll?: boolean;
 }
 
-const formatMethod = (method: string) => {
-  return method.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-};
 
 export const TransactionList = ({ transactions, showAll = false }: TransactionListProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const displayTransactions = showAll ? transactions : transactions.slice(0, 10);
 
   const getStatusBadge = (status: string) => {
@@ -80,14 +79,14 @@ export const TransactionList = ({ transactions, showAll = false }: TransactionLi
                   </div>
                   <div>
                     <div className="font-medium text-foreground capitalize">
-                      {tx.type === 'deposit' ? t('transactions.deposits').slice(0, -1) : t('transactions.withdrawals').slice(0, -1)}
+                      {tx.type === 'deposit' ? t('Deposit') : t('Withdrawal')}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {formatMethod(tx.method)}
+                      {paymentMethodLabel(tx.method, t)}
                       {tx.crypto_symbol && tx.quantity ? ` • ${tx.quantity} ${tx.crypto_symbol}` : ''}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {format(new Date(tx.created_at), 'MMM d, yyyy h:mm a')}
+                      {format(new Date(tx.created_at), "PPp", { locale: dateLocales[language] })}
                     </div>
                   </div>
                   </div>
@@ -98,7 +97,7 @@ export const TransactionList = ({ transactions, showAll = false }: TransactionLi
                     tx.type === 'deposit' ? 'text-success' : 'text-destructive'
                   )}>
                     {tx.type === 'deposit' ? '+' : '-'}
-                    {new Intl.NumberFormat(undefined, {
+                    {new Intl.NumberFormat(language, {
                       style: 'currency',
                       currency: tx.currency || 'EUR',
                     }).format(tx.amount)}
@@ -115,7 +114,7 @@ export const TransactionList = ({ transactions, showAll = false }: TransactionLi
                   )}>
                     <MessageSquareText className={cn("mt-0.5 h-4 w-4 shrink-0", tx.status === 'approved' ? "text-green-700" : "text-red-700")} />
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Message from your case team</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Message from your case team")}</p>
                       <p className="mt-1 whitespace-pre-wrap text-foreground">{tx.review_message}</p>
                     </div>
                   </div>

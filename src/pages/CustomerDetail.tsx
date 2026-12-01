@@ -1,3 +1,5 @@
+import { paymentMethodLabel } from '@/i18n/labels';
+import { dateLocales } from '@/i18n/dateLocales';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -124,7 +126,7 @@ const CustomerDetailContent = (): JSX.Element => {
   const userId = user?.id;
   const loadSequence = useRef(0);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { isAdmin, isGroupAdmin, isSupervisor } = useUserRole();
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
@@ -497,23 +499,19 @@ const CustomerDetailContent = (): JSX.Element => {
               <User className="w-4 h-4 mr-2" /> {t('customerDetail.profile')}
             </TabsTrigger>
             <TabsTrigger value="balances" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Wallet className="w-4 h-4 mr-2" /> Balances
-            </TabsTrigger>
+              <Wallet className="w-4 h-4 mr-2" />{t("Balances")}</TabsTrigger>
             <TabsTrigger value="case" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <FolderKanban className="w-4 h-4 mr-2" /> Case Management
-            </TabsTrigger>
+              <FolderKanban className="w-4 h-4 mr-2" />{t("Case Management")}</TabsTrigger>
             <TabsTrigger value="messages" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <MessageCircle className="w-4 h-4 mr-2" /> {t('nav.messages')}
             </TabsTrigger>
             <TabsTrigger value="funds" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <BadgeDollarSign className="w-4 h-4 mr-2" /> Located Funds
-            </TabsTrigger>
+              <BadgeDollarSign className="w-4 h-4 mr-2" />{t("Located Funds")}</TabsTrigger>
             <TabsTrigger value="transactions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <FileText className="w-4 h-4 mr-2" /> {t('customerDetail.transactionRequests')}
             </TabsTrigger>
             <TabsTrigger value="payment-details" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Landmark className="w-4 h-4 mr-2" /> Payment Details
-            </TabsTrigger>
+              <Landmark className="w-4 h-4 mr-2" />{t("Payment Details")}</TabsTrigger>
             <TabsTrigger value="notifications" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Bell className="w-4 h-4 mr-2" /> {t('common.notifications')}
             </TabsTrigger>
@@ -536,8 +534,7 @@ const CustomerDetailContent = (): JSX.Element => {
             <Card className="bg-card border-border">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Landmark className="h-4 w-4 text-primary" /> Fiat balances
-                </CardTitle>
+                  <Landmark className="h-4 w-4 text-primary" />{t("Fiat balances")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -547,7 +544,7 @@ const CustomerDetailContent = (): JSX.Element => {
                       <div key={currency} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/40 p-4">
                         <div>
                           <p className="mb-1 text-xs font-medium text-muted-foreground">{currency}</p>
-                          <p className="font-bold text-primary">{formatCurrency(currentBalance, currency)}</p>
+                          <p className="font-bold text-primary">{formatCurrency(currentBalance, currency, language)}</p>
                         </div>
                         <AdjustBalanceDialog
                           customerId={customerId!}
@@ -570,23 +567,19 @@ const CustomerDetailContent = (): JSX.Element => {
             <Card className="bg-card border-border">
             <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-3">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <Coins className="h-4 w-4 text-primary" /> Crypto balances
-              </CardTitle>
+                <Coins className="h-4 w-4 text-primary" />{t("Crypto balances")}</CardTitle>
               <AdjustCryptoBalanceDialog
                 customerId={customerId!}
                 balances={cryptoBalances}
                 onSuccess={fetchCustomerData}
               >
                 <Button size="sm">
-                  <Bitcoin className="mr-2 h-4 w-4" /> Add or adjust crypto
-                </Button>
+                  <Bitcoin className="mr-2 h-4 w-4" />{t("Add or adjust crypto")}</Button>
               </AdjustCryptoBalanceDialog>
             </CardHeader>
             <CardContent className="space-y-4">
               {cryptoBalances.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                  No crypto balance has been added for this customer.
-                </p>
+                <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{t("No crypto balance has been added for this customer.")}</p>
               ) : (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   {cryptoBalances.map((balance) => (
@@ -603,7 +596,7 @@ const CustomerDetailContent = (): JSX.Element => {
                         </div>
                       </div>
                       <p className="font-bold text-primary">
-                        {formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol)}
+                        {formatCryptoQuantity(Number(balance.quantity), balance.crypto_symbol, language)}
                       </p>
                     </div>
                   ))}
@@ -612,18 +605,18 @@ const CustomerDetailContent = (): JSX.Element => {
 
               {cryptoAdjustments.length > 0 && (
                 <div className="border-t border-border pt-3">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Recent manual adjustments</p>
+                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Recent manual adjustments")}</p>
                   <div className="space-y-2">
                     {cryptoAdjustments.map((adjustment) => (
                       <div key={adjustment.id} className="flex flex-col justify-between gap-1 rounded-md bg-secondary/35 px-3 py-2 text-sm sm:flex-row sm:items-center">
                         <div>
                           <span className={adjustment.adjustment_type === 'credit' ? 'font-medium text-success' : 'font-medium text-destructive'}>
-                            {adjustment.adjustment_type === 'credit' ? '+' : '-'}{formatCryptoQuantity(Number(adjustment.amount), adjustment.crypto_symbol)}
+                            {adjustment.adjustment_type === 'credit' ? '+' : '-'}{formatCryptoQuantity(Number(adjustment.amount), adjustment.crypto_symbol, language)}
                           </span>
                           {adjustment.reason && <span className="ml-2 text-muted-foreground">— {adjustment.reason}</span>}
                         </div>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(adjustment.created_at), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(adjustment.created_at), { locale: dateLocales[language], addSuffix: true })}
                         </span>
                       </div>
                     ))}
@@ -653,7 +646,7 @@ const CustomerDetailContent = (): JSX.Element => {
           <TabsContent value="messages">
             <AgentChatWindow 
               customerId={customerId!}
-              customerName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Customer'}
+              customerName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || t("Customer")}
               className="max-w-2xl"
             />
           </TabsContent>
@@ -915,7 +908,7 @@ const CustomerDetailContent = (): JSX.Element => {
                             <div key={note.id} className="p-2 bg-secondary rounded text-sm">
                               <p>{note.content}</p>
                               <p className="text-xs text-muted-foreground mt-1">
-                                {note.created_at ? new Date(note.created_at).toLocaleString() : ''}
+                                {note.created_at ? new Date(note.created_at).toLocaleString(language) : ''}
                               </p>
                             </div>
                           ))}
@@ -958,15 +951,15 @@ const CustomerDetailContent = (): JSX.Element => {
                   <TableHeader>
                     <TableRow className="border-border">
                       <TableHead>Id</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Method</TableHead>
-                      <TableHead>Time</TableHead>
+                      <TableHead>{t("Type")}</TableHead>
+                      <TableHead>{t("Amount")}</TableHead>
+                      <TableHead>{t("Method")}</TableHead>
+                      <TableHead>{t("Time")}</TableHead>
                       <TableHead>{t('common.status')}</TableHead>
-                      <TableHead>Processed by</TableHead>
-                      <TableHead>Processed time</TableHead>
-                      <TableHead>Payment details</TableHead>
-                      <TableHead>Client message</TableHead>
+                      <TableHead>{t("Processed by")}</TableHead>
+                      <TableHead>{t("Processed time")}</TableHead>
+                      <TableHead>{t("Payment details")}</TableHead>
+                      <TableHead>{t("Client message")}</TableHead>
                       <TableHead className="text-right">{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -979,17 +972,17 @@ const CustomerDetailContent = (): JSX.Element => {
                       transactions.map((tx, idx) => (
                         <TableRow key={tx.id} className="border-border">
                           <TableCell>{idx + 1}</TableCell>
-                          <TableCell className="capitalize">{tx.type}</TableCell>
-                          <TableCell>{new Intl.NumberFormat(undefined, { style: 'currency', currency: tx.currency || 'EUR' }).format(tx.amount)}</TableCell>
-                          <TableCell className="capitalize">{tx.method.replace('_', ' ')}</TableCell>
-                          <TableCell>{tx.created_at ? new Date(tx.created_at).toLocaleString() : '-'}</TableCell>
+                          <TableCell className="capitalize">{tx.type === 'deposit' ? t('Deposit') : t('Withdrawal')}</TableCell>
+                          <TableCell>{new Intl.NumberFormat(language, { style: 'currency', currency: tx.currency || 'EUR' }).format(tx.amount)}</TableCell>
+                          <TableCell className="capitalize">{paymentMethodLabel(tx.method, t)}</TableCell>
+                          <TableCell>{tx.created_at ? new Date(tx.created_at).toLocaleString(language) : '-'}</TableCell>
                           <TableCell>
                             <Badge className={`${statusColors[tx.status]} border-0`}>
-                              {tx.status.charAt(0).toUpperCase() + tx.status.slice(1)}
+                              {t(`transactions.${tx.status}`)}
                             </Badge>
                           </TableCell>
                           <TableCell>{tx.processed_by || '-'}</TableCell>
-                          <TableCell>{tx.processed_at ? new Date(tx.processed_at).toLocaleString() : '-'}</TableCell>
+                          <TableCell>{tx.processed_at ? new Date(tx.processed_at).toLocaleString(language) : '-'}</TableCell>
                           <TableCell>
                             <TransactionPaymentDetailsDialog
                               transactionType={tx.type}
@@ -1005,10 +998,10 @@ const CustomerDetailContent = (): JSX.Element => {
                             {tx.status === 'pending' && (
                               <div className="flex gap-1 justify-end">
                                 <TransactionReviewDialog transaction={tx} action="approved" onReviewed={fetchCustomerData}>
-                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-green-700" title="Approve and message client"><Check className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-green-700" title={t("Approve and message client")}><Check className="h-4 w-4" /></Button>
                                 </TransactionReviewDialog>
                                 <TransactionReviewDialog transaction={tx} action="rejected" onReviewed={fetchCustomerData}>
-                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-red-700" title="Reject and message client"><X className="h-4 w-4" /></Button>
+                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-red-700" title={t("Reject and message client")}><X className="h-4 w-4" /></Button>
                                 </TransactionReviewDialog>
                               </div>
                             )}
@@ -1036,7 +1029,7 @@ const CustomerDetailContent = (): JSX.Element => {
                 </CardTitle>
                 <CreateNotificationDialog 
                   userId={customerId!}
-                  userName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Customer'}
+                  userName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || t("Customer")}
                   onSuccess={fetchCustomerData}
                 />
               </CardHeader>
@@ -1066,7 +1059,7 @@ const CustomerDetailContent = (): JSX.Element => {
                             <p className="text-sm text-muted-foreground mt-1">{notif.message}</p>
                           )}
                           <p className="text-xs text-muted-foreground mt-2">
-                            {notif.created_at ? formatDistanceToNow(new Date(notif.created_at), { addSuffix: true }) : ''}
+                            {notif.created_at ? formatDistanceToNow(new Date(notif.created_at), { locale: dateLocales[language], addSuffix: true }) : ''}
                           </p>
                         </div>
                         <Button 
@@ -1112,7 +1105,7 @@ const CustomerDetailContent = (): JSX.Element => {
                     <TableRow className="border-border">
                       <TableHead>{t('customerDetail.loginTime')}</TableHead>
                       <TableHead>{t('customerDetail.ip')}</TableHead>
-                      <TableHead>Access token</TableHead>
+                      <TableHead>{t("Access token")}</TableHead>
                       <TableHead className="text-right">{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -1124,7 +1117,7 @@ const CustomerDetailContent = (): JSX.Element => {
                     ) : (
                       sessions.map((session) => (
                         <TableRow key={session.id} className="border-border">
-                          <TableCell>{session.login_time ? new Date(session.login_time).toLocaleString() : '-'}</TableCell>
+                          <TableCell>{session.login_time ? new Date(session.login_time).toLocaleString(language) : '-'}</TableCell>
                           <TableCell className="font-mono text-sm">{session.login_ip || '-'}</TableCell>
                           <TableCell className="font-mono text-xs max-w-[300px] truncate">{session.access_token || '-'}</TableCell>
                           <TableCell className="text-right">
