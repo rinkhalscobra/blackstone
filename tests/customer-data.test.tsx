@@ -88,16 +88,16 @@ describe('shared customer data', () => {
     expect(mock.removeChannel).not.toHaveBeenCalled();
   });
 
-  it('updates identity verification across dashboard consumers through the existing profile subscription', async () => {
+  it('updates profile details across dashboard consumers through the existing subscription', async () => {
     const result = mount();
     await flush();
     const before = mock.from.mock.calls.length;
     act(() => listeners.find(listener => listener.table === 'profiles')!.callback({
-      eventType: 'UPDATE', new: { id: 'customer-a', identity_verification_status: 'verified', identity_verification_message: 'Identity review completed.' },
+      eventType: 'UPDATE', new: { id: 'customer-a', first_name: 'Updated', phone: '+390612345678' },
     }));
     result.current.forEach(data => {
-      expect(data.profile?.identity_verification_status).toBe('verified');
-      expect(data.profile?.identity_verification_message).toBe('Identity review completed.');
+      expect(data.profile?.first_name).toBe('Updated');
+      expect(data.profile?.phone).toBe('+390612345678');
     });
     expect(mock.from).toHaveBeenCalledTimes(before);
     expect(mock.channel).toHaveBeenCalledTimes(1);

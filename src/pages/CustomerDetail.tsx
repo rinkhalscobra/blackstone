@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSupportContent } from '@/i18n/support';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
@@ -40,9 +41,9 @@ import { BALANCE_CURRENCIES, balanceForCurrency } from '@/lib/balances';
 import { RecoveryFundsPanel } from '@/components/dashboard/RecoveryFundsPanel';
 import AdjustCryptoBalanceDialog from '@/components/admin/AdjustCryptoBalanceDialog';
 import DeleteCryptoBalanceDialog from '@/components/admin/DeleteCryptoBalanceDialog';
+import { formatCryptoQuantity, type CryptoBalance, type CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
 import { IdentityVerificationControl } from '@/components/admin/IdentityVerificationControl';
 import type { IdentityVerificationFields } from '@/lib/identityVerification';
-import { formatCryptoQuantity, type CryptoBalance, type CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
 
 interface CustomerProfile extends IdentityVerificationFields {
   id: string;
@@ -127,6 +128,7 @@ const CustomerDetailContent = (): JSX.Element => {
   const loadSequence = useRef(0);
   const { toast } = useToast();
   const { language, t } = useLanguage();
+  const support = useSupportContent();
   const { isAdmin, isGroupAdmin, isSupervisor } = useUserRole();
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
@@ -503,7 +505,7 @@ const CustomerDetailContent = (): JSX.Element => {
             <TabsTrigger value="case" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <FolderKanban className="w-4 h-4 mr-2" />{t("Case Management")}</TabsTrigger>
             <TabsTrigger value="messages" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <MessageCircle className="w-4 h-4 mr-2" /> {t('nav.messages')}
+              <MessageCircle className="w-4 h-4 mr-2" /> {support('inbox')}
             </TabsTrigger>
             <TabsTrigger value="funds" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <BadgeDollarSign className="w-4 h-4 mr-2" />{t("Located Funds")}</TabsTrigger>
@@ -527,8 +529,6 @@ const CustomerDetailContent = (): JSX.Element => {
             <div><span className="text-muted-foreground">{t('admin.caseNumber')}:</span> <span className="font-medium">{customer.case_number || '-'}</span></div>
             <div><span className="text-muted-foreground">{t('admin.subscription')}:</span> <Badge variant="outline" className="ml-1">{customer.subscription || 'BASIC'}</Badge></div>
           </div>
-
-          <IdentityVerificationControl customerId={customerId!} profile={customer} onUpdated={fetchCustomerData} />
 
           <TabsContent value="balances" className="space-y-6">
             <Card className="bg-card border-border">
@@ -642,17 +642,21 @@ const CustomerDetailContent = (): JSX.Element => {
             <CaseTimelineEditor customerId={customerId!} caseNumber={customer.case_number} />
           </TabsContent>
 
-          {/* Messages Tab */}
+          {/* This client's support conversation */}
           <TabsContent value="messages">
-            <AgentChatWindow 
-              customerId={customerId!}
-              customerName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || t("Customer")}
-              className="max-w-2xl"
-            />
+            <section aria-label={support('inbox')}>
+              <AgentChatWindow
+                key={customerId}
+                customerId={customerId!}
+                customerName={`${customer.first_name || ''} ${customer.last_name || ''}`.trim() || t("Customer")}
+                className="h-[70vh] min-h-[500px] w-full"
+              />
+            </section>
           </TabsContent>
 
           {/* Profile Tab */}
           <TabsContent value="profile">
+            <IdentityVerificationControl customerId={customerId!} profile={customer} onUpdated={fetchCustomerData} />
             <div className="grid md:grid-cols-2 gap-6">
               {/* User Information */}
               <Collapsible open={userInfoOpen} onOpenChange={setUserInfoOpen}>

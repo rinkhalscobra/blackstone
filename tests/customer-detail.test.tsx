@@ -14,6 +14,7 @@ vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ t: mock.t, 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: mock }));
 vi.mock('@/components/Navigation', () => ({ default: () => null }));
 vi.mock('@/components/Footer', () => ({ default: () => null }));
+vi.mock('@/components/chat/AgentChatWindow', () => ({ AgentChatWindow: ({ customerId }: { customerId: string }) => <div data-support-customer={customerId}>Client support conversation</div> }));
 import CustomerDetail from '@/pages/CustomerDetail';
 
 type Payload = { eventType: string; new?: Record<string, unknown>; old?: Record<string, unknown> };
@@ -64,6 +65,8 @@ it('shows the customer without waiting for the agent picker and uses one channel
   await flush();
   expect(document.body.textContent).toContain('customer-a Client');
   expect(document.querySelector('[role="tab"]')).not.toBeNull();
+  expect(document.querySelector('[data-identity-verification-control]')).not.toBeNull();
+  expect(document.body.textContent).toContain('Digital identity verification');
   expect(mock.channel).toHaveBeenCalledTimes(1);
 });
 
@@ -123,4 +126,22 @@ it('refreshes only timeline events when the open case timeline changes', async (
   await flush();
   expect(mock.from.mock.calls.slice(before).map(([table]) => table)).toEqual(['case_timeline']);
   expect(document.querySelector('[role="tab"][data-state="active"]').id).toContain('trigger-case');
+});
+
+it('opens support inside the selected client and isolates the next client conversation', async () => {
+  const result = mount();
+  await flush();
+  expect(document.querySelector('[data-support-customer]')).toBeNull();
+  const openSupport = () => {
+    const tab = document.querySelector<HTMLElement>('[role="tab"][id$="trigger-messages"]')!;
+    expect(tab.textContent).toContain('Support inbox');
+    act(() => tab.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true })));
+  };
+  openSupport();
+  expect(document.querySelector('[data-support-customer]')?.getAttribute('data-support-customer')).toBe('customer-a');
+  act(() => result.current('/customer/customer-b'));
+  await flush();
+  expect(document.querySelector('[data-support-customer="customer-a"]')).toBeNull();
+  openSupport();
+  expect(document.querySelector('[data-support-customer]')?.getAttribute('data-support-customer')).toBe('customer-b');
 });

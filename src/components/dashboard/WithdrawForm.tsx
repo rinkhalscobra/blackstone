@@ -19,9 +19,11 @@ import { getCryptoPrices } from "@/services/cryptoApi";
 import { BALANCE_CURRENCIES, balanceForCurrency, normalizeBalanceCurrency } from "@/lib/balances";
 import { identityVerificationStatus } from "@/lib/identityVerification";
 import { useIdentityVerificationContent } from "@/i18n/identityVerification";
+import { TransactionPersonalDetailsFields } from '@/components/dashboard/TransactionPersonalDetailsFields';
+import { emptyPersonalDetails, hasCompletePersonalDetails, serializePersonalDetails, type PersonalDetailKey } from '@/lib/transactionPersonalDetails';
+import { usePersonalDetailsContent } from '@/i18n/transactionPersonalDetails';
 
 type WithdrawMethod = "bank_transfer" | "crypto_wallet" | "wire_transfer";
-type DetailRecord = Record<string, string>;
 
 const SUPPORTED_CRYPTOS = [
   { id: "btc", symbol: "BTC", name: "Bitcoin", networks: ["Bitcoin"] },
@@ -30,12 +32,6 @@ const SUPPORTED_CRYPTOS = [
   { id: "sol", symbol: "SOL", name: "Solana", networks: ["Solana"] },
   { id: "xrp", symbol: "XRP", name: "XRP", networks: ["XRP Ledger"] },
 ] as const;
-
-const emptyDetails = (): Record<WithdrawMethod, DetailRecord> => ({
-  bank_transfer: {},
-  crypto_wallet: {},
-  wire_transfer: {},
-});
 
 interface HoldingRow {
   crypto_id: string;
@@ -46,22 +42,48 @@ type TransactionRequestInsert = Database["public"]["Tables"]["transaction_reques
 
 export const WithdrawForm = () => {
   const { user } = useAuth();
-  const { balances, profile, refetch } = useCustomerData();
-  const p = useIdentityVerificationContent();
+  const { balances, profile, refetch, isLoading } = useCustomerData();
   const { toast } = useToast();
   const navigate = useNavigate();
   const { language, t } = useLanguage();
+  const p = useIdentityVerificationContent();
+  const personal = usePersonalDetailsContent();
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("");
   const [method, setMethod] = useState<WithdrawMethod>("bank_transfer");
-  const [details, setDetails] = useState(emptyDetails);
+  const [personalDetails, setPersonalDetails] = useState(emptyPersonalDetails);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRequestingVerification, setIsRequestingVerification] = useState(false);
   const [cryptoId, setCryptoId] = useState("btc");
   const [quantity, setQuantity] = useState("");
   const [unitPrice, setUnitPrice] = useState(0);
   const [priceLoading, setPriceLoading] = useState(false);
   const [holdings, setHoldings] = useState<HoldingRow[]>([]);
+  const verificationStatus = identityVerificationStatus(profile);
+  const verificationReady = !isLoading && !!user && profile?.id === user.id;
+  const identityVerified = verificationReady && verificationStatus === "verified";
+
+  const requestVerification = async () => {
+    if (!user || !verificationReady || verificationStatus !== "not_requested" || isRequestingVerification) return;
+    setIsRequestingVerification(true);
+    try {
+      const { error } = await supabase.from("profiles")
+        .update({ identity_verification_status: "pending", identity_verification_message: null })
+        .eq("id", user.id)
+        .eq("identity_verification_status", "not_requested");
+      if (error) throw error;
+      await refetch();
+    } catch (error: unknown) {
+      toast({
+        title: p("requestFailed"),
+        description: error && typeof error === "object" && "message" in error ? String(error.message) : t("common.error"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsRequestingVerification(false);
+    }
+  };
 
   const withdrawMethods = [
     { id: "bank_transfer" as const, label: t("withdraw.bankTransfer"), description: t("Domestic bank account"), icon: Building2 },
@@ -73,7 +95,6 @@ export const WithdrawForm = () => {
   const availableBalance = balanceForCurrency(balances, balanceCurrency);
   const requestedAmount = Number(amount) || 0;
   const selectedCrypto = SUPPORTED_CRYPTOS.find((crypto) => crypto.id === cryptoId) || SUPPORTED_CRYPTOS[0];
-  const selectedDetails = details[method];
   const heldQty = holdings.find((holding) => holding.crypto_id === cryptoId)?.quantity || 0;
   const requestedQty = Number(quantity) || 0;
   const insufficientFunds = method !== "crypto_wallet" && requestedAmount > availableBalance;
@@ -120,22 +141,8 @@ export const WithdrawForm = () => {
     setAmount(requestedQty > 0 && unitPrice > 0 ? (requestedQty * unitPrice).toFixed(2) : "");
   }, [method, requestedQty, unitPrice]);
 
-  useEffect(() => {
-    if (method !== "crypto_wallet") return;
-    const currentNetwork = details.crypto_wallet.network;
-    if (!(selectedCrypto.networks as readonly string[]).includes(currentNetwork)) {
-      setDetails((current) => ({
-        ...current,
-        crypto_wallet: { ...current.crypto_wallet, network: selectedCrypto.networks[0] },
-      }));
-    }
-  }, [cryptoId, details.crypto_wallet.network, method, selectedCrypto.networks]);
-
-  const updateDetail = (key: string, value: string) => {
-    setDetails((current) => ({
-      ...current,
-      [method]: { ...current[method], [key]: value },
-    }));
+  const updatePersonalDetail = (key: PersonalDetailKey, value: string) => {
+    setPersonalDetails(current => ({ ...current, [key]: value }));
   };
 
   const validate = (): string | null => {
@@ -146,24 +153,19 @@ export const WithdrawForm = () => {
       if (!Number.isFinite(requestedQty) || requestedQty <= 0) return t("Enter a valid crypto quantity.");
       if (insufficientCrypto) return t('You only hold {quantity} {symbol}.', { quantity: heldQty.toLocaleString(language), symbol: selectedCrypto.symbol });
       if (!unitPrice) return t("The current asset price is unavailable. Please wait and try again.");
-      if (!selectedDetails.network) return t("Select the destination network.");
-      if (!selectedDetails.wallet_address?.trim() || selectedDetails.wallet_address.trim().length < 10) return t("Enter a valid destination wallet address.");
-      if (selectedDetails.wallet_address.trim() !== selectedDetails.confirm_wallet_address?.trim()) return t("The wallet addresses do not match.");
-      if (!selectedDetails.recipient_type) return t("Select who controls the destination wallet.");
-      return null;
     }
 
-    if (!selectedDetails.account_holder_name?.trim()) return t("Enter the account holder's legal name.");
-    if (!selectedDetails.bank_name?.trim()) return t("Enter the receiving bank name.");
-    if (!selectedDetails.bank_country?.trim()) return t("Enter the receiving bank country.");
-    if (!selectedDetails.account_number?.trim() && !selectedDetails.iban?.trim()) return t("Enter an account number or IBAN.");
-    if (method === "wire_transfer" && !selectedDetails.swift_bic?.trim()) return t("Enter the receiving bank SWIFT / BIC code.");
+    if (!hasCompletePersonalDetails(personalDetails)) return personal('required');
     return null;
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!user) return;
+    if (!user || isSubmitting) return;
+    if (!identityVerified) {
+      toast({ title: p("required"), description: p("intro"), variant: "destructive" });
+      return;
+    }
 
     const validationError = validate();
     if (validationError) {
@@ -173,13 +175,7 @@ export const WithdrawForm = () => {
 
     setIsSubmitting(true);
     try {
-      const paymentDetails: Record<string, string> = Object.fromEntries(
-        Object.entries(selectedDetails)
-          .filter(([key]) => key !== "confirm_wallet_address")
-          .map(([key, value]) => [key, value.trim()])
-          .filter(([, value]) => value),
-      );
-      if (method === "crypto_wallet") paymentDetails.asset = selectedCrypto.symbol;
+      const paymentDetails = serializePersonalDetails(personalDetails);
 
       const payload: TransactionRequestInsert = {
         customer_id: user.id,
@@ -204,7 +200,7 @@ export const WithdrawForm = () => {
       if (error) throw error;
 
       await refetch();
-      toast({ title: t("withdraw.requestSubmitted"), description: identityVerificationStatus(profile) === 'verified' ? t("withdraw.requestPending") : p('submitted') });
+      toast({ title: t("withdraw.requestSubmitted"), description: t("withdraw.requestPending") });
       navigate("/dashboard/transactions");
     } catch (error: unknown) {
       console.error("Error submitting withdrawal:", error);
@@ -232,12 +228,6 @@ export const WithdrawForm = () => {
         </div>
       </CardHeader>
       <CardContent>
-        {identityVerificationStatus(profile) === 'not_requested' && (
-          <div className="mb-6 flex items-start gap-3 rounded-lg border border-border bg-accent/50 p-4">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <div><h3 className="text-sm font-semibold">{p('title')}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p('intro')}</p></div>
-          </div>
-        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -296,32 +286,8 @@ export const WithdrawForm = () => {
             </div>
           </div>
 
-          {method === "bank_transfer" && (
-            <section className="space-y-4 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title={t("Receiving bank account")} description={t("Enter the beneficiary details exactly as they appear on the account.")} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="bank-holder" label={t("Account holder name")} value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder={t("Full legal name")} autoComplete="name" required className="sm:col-span-2" />
-                <Field id="bank-name" label={t("Bank name")} value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder={t("Receiving bank")} required />
-                <Field id="bank-country" label={t("Bank country")} value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder={t("Country")} autoComplete="country-name" required />
-                <Field id="bank-account" label={t("Account number")} value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder={t("Account number")} />
-                <Field id="bank-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder={t("International Bank Account Number")} mono />
-                <Field id="bank-routing" label={t("Routing / ABA / sort code")} value={selectedDetails.routing_number} onChange={(value) => updateDetail("routing_number", value)} placeholder={t("Routing identifier")} mono />
-                <div className="space-y-2">
-                  <Label>{t("Account type")}</Label>
-                  <Select value={selectedDetails.account_type || ""} onValueChange={(value) => updateDetail("account_type", value)}>
-                    <SelectTrigger><SelectValue placeholder={t("Select account type")} /></SelectTrigger>
-                    <SelectContent><SelectItem value="checking">{t("Checking")}</SelectItem><SelectItem value="savings">{t("Savings")}</SelectItem><SelectItem value="business">{t("Business")}</SelectItem></SelectContent>
-                  </Select>
-                </div>
-                <Field id="bank-address" label={t("Account holder address (optional)")} value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder={t("Street, city, postal code, country")} autoComplete="street-address" className="sm:col-span-2" />
-              </div>
-            </section>
-          )}
-
           {method === "crypto_wallet" && (
-            <section className="space-y-5 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title={t("Destination wallet")} description={t("Network and address must match. Blockchain withdrawals cannot be reversed after processing.")} />
-              <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>{t("Asset")}</Label>
                   <Select value={cryptoId} onValueChange={setCryptoId}>
@@ -336,68 +302,37 @@ export const WithdrawForm = () => {
                   <Input id="crypto-quantity" type="number" inputMode="decimal" step="0.00000001" min="0.00000001" max={heldQty || undefined} placeholder="0.00" value={quantity} onChange={(event) => setQuantity(event.target.value)} className={cn(insufficientCrypto && "border-destructive")} required />
                   <p className="text-xs text-muted-foreground">{t("Available:")} {heldQty} {selectedCrypto.symbol}</p>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("Network")}</Label>
-                  <Select value={selectedDetails.network || ""} onValueChange={(value) => updateDetail("network", value)}>
-                    <SelectTrigger><SelectValue placeholder={t("Select network")} /></SelectTrigger>
-                    <SelectContent>{selectedCrypto.networks.map((network) => <SelectItem key={network} value={network}>{network}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("Destination type")}</Label>
-                  <Select value={selectedDetails.recipient_type || ""} onValueChange={(value) => updateDetail("recipient_type", value)}>
-                    <SelectTrigger><SelectValue placeholder={t("Who controls this wallet?")} /></SelectTrigger>
-                    <SelectContent><SelectItem value="personal_wallet">{t("My personal wallet")}</SelectItem><SelectItem value="exchange_account">{t("My exchange account")}</SelectItem><SelectItem value="third_party_wallet">{t("Third-party wallet")}</SelectItem></SelectContent>
-                  </Select>
-                </div>
-                <Field id="crypto-wallet" label={t("Wallet address")} value={selectedDetails.wallet_address} onChange={(value) => updateDetail("wallet_address", value.trim())} placeholder={t("Paste the destination wallet address")} mono required className="sm:col-span-2" />
-                <Field id="crypto-wallet-confirm" label={t("Confirm wallet address")} value={selectedDetails.confirm_wallet_address} onChange={(value) => updateDetail("confirm_wallet_address", value.trim())} placeholder={t("Paste the address again")} mono required className="sm:col-span-2" />
-                <Field id="crypto-label" label={t("Wallet / exchange label (optional)")} value={selectedDetails.destination_label} onChange={(value) => updateDetail("destination_label", value)} placeholder={t("For example, Ledger or Coinbase")} />
-                <Field id="crypto-memo" label={t("Memo / destination tag (if required)")} value={selectedDetails.memo} onChange={(value) => updateDetail("memo", value)} placeholder={t("Memo or tag")} mono />
-              </div>
-              {insufficientCrypto && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>{t("Insufficient {symbol} balance.", { symbol: selectedCrypto.symbol })}</AlertDescription></Alert>}
-              <div className="flex gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                <p className="text-muted-foreground">{t("Verify the network, full address, and any required memo before submitting. The request remains pending until reviewed by the case team.")}</p>
-              </div>
-              <p className="text-xs text-muted-foreground">{priceLoading ? t("Loading market price...") : unitPrice > 0 ? t("Reference price: {amount} per {symbol}", { amount: formatCurrency(unitPrice, "USD", language), symbol: selectedCrypto.symbol }) : t("Market price unavailable")}</p>
-            </section>
+            </div>
           )}
 
-          {method === "wire_transfer" && (
-            <section className="space-y-4 rounded-lg border border-border bg-secondary/20 p-4">
-              <SectionHeader title={t("International wire instructions")} description={t("Provide the complete beneficiary and receiving bank information.")} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="wire-holder" label={t("Beneficiary legal name")} value={selectedDetails.account_holder_name} onChange={(value) => updateDetail("account_holder_name", value)} placeholder={t("Full legal name or company")} required className="sm:col-span-2" />
-                <Field id="wire-address" label={t("Beneficiary address (optional)")} value={selectedDetails.beneficiary_address} onChange={(value) => updateDetail("beneficiary_address", value)} placeholder={t("Street, city, postal code, country")} className="sm:col-span-2" />
-                <Field id="wire-bank" label={t("Receiving bank")} value={selectedDetails.bank_name} onChange={(value) => updateDetail("bank_name", value)} placeholder={t("Bank name")} required />
-                <Field id="wire-country" label={t("Bank country")} value={selectedDetails.bank_country} onChange={(value) => updateDetail("bank_country", value)} placeholder={t("Country")} required />
-                <Field id="wire-account" label={t("Account number")} value={selectedDetails.account_number} onChange={(value) => updateDetail("account_number", value)} placeholder={t("Beneficiary account number")} mono />
-                <Field id="wire-iban" label="IBAN" value={selectedDetails.iban} onChange={(value) => updateDetail("iban", value.toUpperCase())} placeholder={t("International Bank Account Number")} mono />
-                <Field id="wire-swift" label="SWIFT / BIC" value={selectedDetails.swift_bic} onChange={(value) => updateDetail("swift_bic", value.toUpperCase())} placeholder={t("8 or 11 characters")} mono required />
-                <Field id="wire-bank-address" label={t("Bank address (optional)")} value={selectedDetails.bank_address} onChange={(value) => updateDetail("bank_address", value)} placeholder={t("Branch address")} />
-                <Field id="wire-intermediary" label={t("Intermediary bank (optional)")} value={selectedDetails.intermediary_bank} onChange={(value) => updateDetail("intermediary_bank", value)} placeholder={t("Intermediary institution")} />
-                <Field id="wire-intermediary-swift" label={t("Intermediary SWIFT / BIC (optional)")} value={selectedDetails.intermediary_swift} onChange={(value) => updateDetail("intermediary_swift", value.toUpperCase())} placeholder={t("Intermediary code")} mono />
-                <Field id="wire-reference" label={t("Payment reference (optional)")} value={selectedDetails.reference} onChange={(value) => updateDetail("reference", value)} placeholder={t("Reference for the beneficiary")} className="sm:col-span-2" />
-              </div>
-            </section>
-          )}
+          <TransactionPersonalDetailsFields value={personalDetails} onChange={updatePersonalDetail} />
 
           <div className="space-y-2">
             <Label htmlFor="notes">{t("withdraw.notesLabel")}</Label>
             <Textarea id="notes" placeholder={t("withdraw.notesPlaceholder")} value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={1000} />
           </div>
 
-          <div className="rounded-lg border border-border bg-secondary/30 p-4">
-            <h4 className="font-medium text-foreground">{t("Review and processing")}</h4>
-            <p className="mt-1 text-sm text-muted-foreground">{t("Your request will be submitted with Pending status. Your case team will review the destination details and notify you when it is approved or rejected.")}</p>
-          </div>
+          {!identityVerified && (
+            <section role="status" aria-label={p("required")} className="space-y-3 rounded-lg border border-amber-300 bg-amber-50/60 p-4">
+              <h4 className="flex items-center gap-2 font-medium text-foreground"><ShieldCheck className="h-5 w-5 shrink-0" />{p(isLoading ? "checking" : !verificationReady ? "unavailable" : verificationStatus === "not_requested" ? "required" : verificationStatus)}</h4>
+              {verificationReady && <>
+                <p className="text-sm text-muted-foreground">{p(verificationStatus === "not_requested" ? "intro" : verificationStatus === "pending" ? "pendingDescription" : "rejectedDescription")}</p>
+                {profile?.identity_verification_message && <p className="whitespace-pre-wrap break-words text-sm">{profile.identity_verification_message}</p>}
+                <div className="flex flex-wrap gap-3">
+                  {verificationStatus === "not_requested" && <Button type="button" className="h-auto min-h-10 whitespace-normal" onClick={requestVerification} disabled={isRequestingVerification}>
+                    {isRequestingVerification && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{p("request")}
+                  </Button>}
+                  <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal" onClick={() => navigate("/dashboard/messages")}>{p("contact")}</Button>
+                </div>
+              </>}
+            </section>
+          )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <Button type="button" variant="outline" onClick={() => navigate("/dashboard")} className="flex-1">{t("withdraw.cancel")}</Button>
-            <Button type="submit" disabled={isSubmitting || insufficientFunds || insufficientCrypto || priceLoading || (method === "crypto_wallet" && !unitPrice)} className="flex-1">
+            <Button type="submit" disabled={!identityVerified || isSubmitting || insufficientFunds || insufficientCrypto || priceLoading || (method === "crypto_wallet" && !unitPrice)} className="h-auto min-h-10 flex-1 whitespace-normal">
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSubmitting ? t("withdraw.submitting") : t("withdraw.submitRequest")}
+              {!identityVerified ? p("required") : isSubmitting ? t("withdraw.submitting") : t("withdraw.submitRequest")}
             </Button>
           </div>
         </form>
@@ -405,24 +340,3 @@ export const WithdrawForm = () => {
     </Card>
   );
 };
-
-const SectionHeader = ({ title, description }: { title: string; description: string }) => (
-  <div><h3 className="font-semibold">{title}</h3><p className="text-sm text-muted-foreground">{description}</p></div>
-);
-
-const Field = ({ id, label, value, onChange, placeholder, required, mono, autoComplete, className }: {
-  id: string;
-  label: string;
-  value?: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  required?: boolean;
-  mono?: boolean;
-  autoComplete?: string;
-  className?: string;
-}) => (
-  <div className={cn("space-y-2", className)}>
-    <Label htmlFor={id}>{label}</Label>
-    <Input id={id} value={value || ""} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} required={required} autoComplete={autoComplete} className={cn(mono && "font-mono")} />
-  </div>
-);

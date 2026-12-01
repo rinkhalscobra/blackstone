@@ -13,7 +13,7 @@ export interface Message {
   id: string;
   conversation_id: string;
   sender_id: string;
-  recipient_id: string;
+  recipient_id: string | null;
   content: string;
   is_read: boolean;
   created_at: string;
@@ -99,6 +99,9 @@ export const useMessages = (conversationId: string | null, recipientId: string |
   }, []);
 
   useEffect(() => {
+    let active = true;
+    setMessages([]);
+    isInitialLoad.current = true;
     if (!userId || !conversationId) {
       setIsLoading(false);
       return;
@@ -112,10 +115,14 @@ export const useMessages = (conversationId: string | null, recipientId: string |
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true });
 
+      if (!active) return;
       if (error) {
         console.error('Error fetching messages:', error);
       } else {
-        setMessages(data || []);
+        setMessages(current => [...new Map([...(data || []), ...current]
+          .filter(message => message.conversation_id === conversationId)
+          .map(message => [message.id, message])).values()]
+          .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? '')));
       }
       setIsLoading(false);
       isInitialLoad.current = false;
@@ -123,16 +130,18 @@ export const useMessages = (conversationId: string | null, recipientId: string |
 
     fetchMessages();
 
-    // Mark messages as read
-    if (recipientId !== userId) {
-      supabase
-        .from('messages')
-        .update({ is_read: true })
-        .eq('conversation_id', conversationId)
-        .eq('recipient_id', userId)
-        .eq('is_read', false)
-        .then(() => {});
-    }
+    // Staff share incoming client messages, including messages sent to Support.
+    const isCustomerConversation = conversationId === userId;
+    const isIncoming = (message: Message) => isCustomerConversation
+      ? message.recipient_id === userId && message.sender_id !== userId
+      : message.sender_id === conversationId;
+    supabase
+      .from('messages')
+      .update({ is_read: true })
+      .eq('conversation_id', conversationId)
+      .eq(isCustomerConversation ? 'recipient_id' : 'sender_id', isCustomerConversation ? userId : conversationId)
+      .eq('is_read', false)
+      .then(() => {});
 
     // Set up realtime subscription with unique channel name
     const channelName = `messages-realtime-${conversationId}-${userId}-${Date.now()}`;
@@ -147,6 +156,7 @@ export const useMessages = (conversationId: string | null, recipientId: string |
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
+          if (!active) return;
           const newMessage = payload.new as Message;
           // Only add if it's for this conversation
           if (newMessage.conversation_id !== conversationId) return;
@@ -158,7 +168,7 @@ export const useMessages = (conversationId: string | null, recipientId: string |
           });
           
           // Play notification sound and show toast for messages from others
-          if (newMessage.sender_id !== userId && !isInitialLoad.current) {
+          if (isIncoming(newMessage) && !isInitialLoad.current) {
             playNotificationSound();
             toast({
               title: 'New Message',
@@ -167,7 +177,7 @@ export const useMessages = (conversationId: string | null, recipientId: string |
           }
           
           // Mark as read if we're the recipient
-          if (newMessage.recipient_id === userId) {
+          if (isIncoming(newMessage)) {
             supabase
               .from('messages')
               .update({ is_read: true })
@@ -176,9 +186,18 @@ export const useMessages = (conversationId: string | null, recipientId: string |
           }
         }
       )
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}`,
+      }, payload => {
+        if (!active) return;
+        const updated = payload.new as Message;
+        if (updated.conversation_id !== conversationId) return;
+        setMessages(current => current.map(message => message.id === updated.id ? updated : message));
+      })
       .subscribe();
 
     return () => {
+      active = false;
       supabase.removeChannel(channel);
     };
   }, [userId, conversationId, recipientId, playNotificationSound, toast]);
@@ -323,7 +342,9 @@ export const useMessages = (conversationId: string | null, recipientId: string |
 
   const sendMessage = useCallback(
     async (content: string, attachments?: Attachment[]) => {
-      if (!userId || !conversationId || !recipientId) return;
+      if (!userId || !conversationId || (!recipientId && conversationId !== userId)) {
+        throw new Error('A valid support conversation is required.');
+      }
       if (!content.trim() && (!attachments || attachments.length === 0)) return;
 
       let attachmentUrl: string | null = null;
@@ -349,7 +370,7 @@ export const useMessages = (conversationId: string | null, recipientId: string |
           ? `📎 ${attachments.length} file${attachments.length > 1 ? 's' : ''} attached` 
           : '');
 
-      const { error } = await supabase.from('messages').insert({
+      const { data, error } = await supabase.from('messages').insert({
         conversation_id: conversationId,
         sender_id: userId,
         recipient_id: recipientId,
@@ -357,11 +378,14 @@ export const useMessages = (conversationId: string | null, recipientId: string |
         attachment_url: attachmentUrl,
         attachment_name: attachmentName,
         attachment_type: attachmentType,
-      });
+      }).select('*').single();
 
       if (error) {
         console.error('Error sending message:', error);
         throw error;
+      }
+      if (data) {
+        setMessages(current => current.some(message => message.id === data.id) ? current : [...current, data as Message]);
       }
     },
     [userId, conversationId, recipientId]

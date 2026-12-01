@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSupportContent } from '@/i18n/support';
 
 const MAX_FILE_SIZE_MB = 50;
 const MAX_FILES = 10;
@@ -132,6 +133,7 @@ export const AgentChatWindow = ({
   className,
 }: AgentChatWindowProps) => {
   const { language, t } = useLanguage();
+  const p = useSupportContent();
   const customerName = providedCustomerName ?? t('Customer');
   const { user } = useAuth();
   const { toast } = useToast();
@@ -241,15 +243,15 @@ export const AgentChatWindow = ({
     <Card className={cn("flex flex-col h-[400px]", className)}>
       <CardHeader className="border-b border-border py-3 flex-shrink-0">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <MessageCircle className="h-4 w-4 text-primary" />{t("Chat with")}{customerName}
+          <MessageCircle className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 break-words">{t("Chat with")} {customerName}</span>
         </CardTitle>
       </CardHeader>
 
-      <ScrollArea className="flex-1 p-3" ref={scrollRef}>
+      <ScrollArea className="min-h-0 flex-1 p-3" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             <MessageCircle className="h-8 w-8 text-muted-foreground/50 mb-2" />
-            <p className="text-sm text-muted-foreground">{t("No messages yet. Start a conversation with")}{customerName}.
+            <p className="text-sm text-muted-foreground">{t("No messages yet. Start a conversation with")} {customerName}.
             </p>
           </div>
         ) : (
@@ -369,6 +371,7 @@ export const AgentChatWindow = ({
             variant="ghost"
             size="icon"
             onClick={() => fileInputRef.current?.click()}
+            aria-label={p('attach')}
             disabled={isSending || isUploading || pendingFiles.length >= MAX_FILES}
             className="flex-shrink-0 h-10 w-10"
           >
@@ -380,11 +383,12 @@ export const AgentChatWindow = ({
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyPress}
             disabled={isSending}
-            className="flex-1 min-h-[40px] max-h-[80px] resize-none text-sm"
+            className="min-w-0 flex-1 min-h-[40px] max-h-[80px] resize-none text-sm"
             rows={1}
           />
           <Button
             onClick={handleSend}
+            aria-label={p('send')}
             disabled={(!newMessage.trim() && pendingFiles.length === 0) || isSending || isUploading}
             size="icon"
             className="h-10 w-10"

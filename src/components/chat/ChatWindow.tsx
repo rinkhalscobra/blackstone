@@ -14,13 +14,14 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSupportContent } from '@/i18n/support';
 
 const MAX_FILE_SIZE_MB = 50;
 const MAX_FILES = 10;
 
 interface ChatWindowProps {
   conversationId: string;
-  recipientId: string;
+  recipientId: string | null;
   recipientName?: string;
   className?: string;
 }
@@ -134,6 +135,7 @@ export const ChatWindow = ({
   className,
 }: ChatWindowProps) => {
   const { language, t } = useLanguage();
+  const p = useSupportContent();
   const recipientName = providedRecipientName ?? t('Support Agent');
   const { user } = useAuth();
   const { toast } = useToast();
@@ -249,8 +251,6 @@ export const ChatWindow = ({
             <MessageCircle className="h-4 w-4 text-primary" />
           </div>
           <span>{t("Chat with")} {recipientName}</span>
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />{t("Online")}</span>
         </CardTitle>
       </CardHeader>
 
@@ -261,7 +261,7 @@ export const ChatWindow = ({
               <MessageCircle className="h-8 w-8 text-primary" />
             </div>
             <h3 className="font-medium text-foreground mb-1">{t("Start a conversation")}</h3>
-            <p className="text-sm text-muted-foreground max-w-xs">{t("Send a message or attach evidence documents. Your agent will respond as soon as possible.")}</p>
+            <p className="text-sm text-muted-foreground max-w-xs">{p('empty')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -381,6 +381,7 @@ export const ChatWindow = ({
             variant="ghost"
             size="icon"
             onClick={() => fileInputRef.current?.click()}
+            aria-label={p('attach')}
             disabled={isSending || isUploading || pendingFiles.length >= MAX_FILES}
             className="flex-shrink-0"
           >
@@ -392,10 +393,11 @@ export const ChatWindow = ({
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyPress}
             disabled={isSending}
-            className="flex-1"
+            className="min-w-0 flex-1"
           />
           <Button
             onClick={handleSend}
+            aria-label={p('send')}
             disabled={(!newMessage.trim() && pendingFiles.length === 0) || isSending || isUploading}
             size="icon"
           >

@@ -328,7 +328,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_read: boolean | null
-          recipient_id: string
+          recipient_id: string | null
           sender_id: string
         }
         Insert: {
@@ -340,7 +340,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_read?: boolean | null
-          recipient_id: string
+          recipient_id?: string | null
           sender_id: string
         }
         Update: {
@@ -352,7 +352,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_read?: boolean | null
-          recipient_id?: string
+          recipient_id?: string | null
           sender_id?: string
         }
         Relationships: []
@@ -873,6 +873,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_support_inbox: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conversation_id: string
+          first_name: string | null
+          last_name: string | null
+          email: string | null
+          last_message: string
+          last_message_at: string
+          unread_count: number
+        }[]
+      }
       review_identity_verification: {
         Args: { p_customer_id: string; p_status: string; p_expected_status: string; p_message?: string }
         Returns: undefined

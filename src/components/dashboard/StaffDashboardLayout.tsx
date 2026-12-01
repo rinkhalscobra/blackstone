@@ -55,6 +55,10 @@ export const StaffDashboardLayout = ({
   const { user, loading: authLoading } = useAuth();
   const { role: userRole, isLoading: roleLoading } = useUserRole();
   const { t } = useLanguage();
+  const hasAccess = role === 'admin' ? userRole === 'admin'
+    : role === 'group_admin' ? userRole === 'group_admin' || userRole === 'admin'
+      : role === 'supervisor' ? userRole === 'supervisor' || userRole === 'group_admin' || userRole === 'admin'
+        : userRole === 'agent' || userRole === 'supervisor' || userRole === 'group_admin' || userRole === 'admin';
 
   const handleRefresh = useCallback(async () => {
     if (onRefresh) {
@@ -93,6 +97,7 @@ export const StaffDashboardLayout = ({
   }
 
   const config = roleConfig[role];
+  if (!user || !hasAccess) return null;
 
   const content = (
     <main className="container px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

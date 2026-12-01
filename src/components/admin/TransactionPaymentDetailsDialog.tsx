@@ -4,6 +4,8 @@ import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { Json } from "@/integrations/supabase/types";
+import { usePersonalDetailsContent } from '@/i18n/transactionPersonalDetails';
+import { isPersonalDetailKey } from '@/lib/transactionPersonalDetails';
 
 const LABELS: Record<string, string> = {
   sender_name: "Sending account name",
@@ -53,6 +55,7 @@ const toEntries = (value: Json | null): Array<[string, string]> => {
 
 const DetailSection = ({ title, entries }: { title: string; entries: Array<[string, string]> }) => {
   const { t } = useLanguage();
+  const personal = usePersonalDetailsContent();
   return (
   <section className="space-y-3">
     <h3 className="text-sm font-semibold">{title}</h3>
@@ -61,8 +64,8 @@ const DetailSection = ({ title, entries }: { title: string; entries: Array<[stri
     ) : (
       <dl className="grid gap-3 sm:grid-cols-2">
         {entries.map(([key, value]) => (
-          <div key={key} className={`rounded-md border border-border bg-muted/30 p-3 ${["wallet_address", "bank_address", "instructions", "payment_url"].includes(key) ? "sm:col-span-2" : ""}`}>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{t(LABELS[key] || key.replace(/_/g, " "))}</dt>
+          <div key={key} className={`rounded-md border border-border bg-muted/30 p-3 ${["wallet_address", "bank_address", "address", "instructions", "payment_url"].includes(key) ? "sm:col-span-2" : ""}`}>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{isPersonalDetailKey(key) ? personal(key) : t(LABELS[key] || key.replace(/_/g, " "))}</dt>
             <dd className="mt-1 break-all whitespace-pre-wrap text-sm font-medium">
               {key === "payment_url" ? (
                 <a href={value} target="_blank" rel="noreferrer" className="text-primary underline-offset-4 hover:underline">{value}</a>
@@ -88,6 +91,7 @@ export const TransactionPaymentDetailsDialog = ({
   instructionSnapshot: Json | null;
 }) => {
   const { t } = useLanguage();
+  const personal = usePersonalDetailsContent();
   const submittedEntries = toEntries(paymentDetails);
   const instructionEntries = toEntries(instructionSnapshot);
 
@@ -99,11 +103,11 @@ export const TransactionPaymentDetailsDialog = ({
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{transactionType === "withdraw" ? t("Withdrawal destination details") : t("Deposit payment details")}</DialogTitle>
+          <DialogTitle>{transactionType === "withdraw" ? personal('withdrawalDetails') : t("Deposit payment details")}</DialogTitle>
           <DialogDescription className="capitalize">{paymentMethodLabel(method, t)}</DialogDescription>
         </DialogHeader>
         <div className="space-y-6 pt-2">
-          <DetailSection title={transactionType === "withdraw" ? t("Client-submitted destination") : t("Client-submitted information")} entries={submittedEntries} />
+          <DetailSection title={submittedEntries.some(([key]) => isPersonalDetailKey(key)) ? personal('submittedInformation') : transactionType === "withdraw" ? t("Client-submitted destination") : t("Client-submitted information")} entries={submittedEntries} />
           {transactionType === "deposit" && <DetailSection title={t("Instructions shown at submission")} entries={instructionEntries} />}
         </div>
       </DialogContent>

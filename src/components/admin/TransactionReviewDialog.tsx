@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { useIdentityVerificationContent } from '@/i18n/identityVerification';
 import type { TranslationParams } from '@/i18n/translate';
 
 type ReviewAction = "approved" | "rejected";
@@ -73,7 +72,6 @@ export const TransactionReviewDialog = ({
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
-  const p = useIdentityVerificationContent();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -85,12 +83,6 @@ export const TransactionReviewDialog = ({
     const clientMessage = message.trim() || defaultMessage(transaction, action, language, t);
 
     try {
-      if (isApproval && transaction.type === 'withdraw') {
-        const { data: verification, error: verificationError } = await supabase.from('profiles')
-          .select('identity_verification_status').eq('id', transaction.customer_id).single();
-        if (verificationError) throw verificationError;
-        if (verification?.identity_verification_status !== 'verified') throw new Error(p('approvalBlocked'));
-      }
       const reviewFields = {
         status: action,
         processed_by: user.id,
