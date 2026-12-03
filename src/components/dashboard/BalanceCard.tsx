@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { formatCurrency } from '@/lib/utils';
-import { BALANCE_CURRENCIES, normalizeBalanceCurrency } from '@/lib/balances';
+import { BALANCE_CURRENCIES } from '@/lib/balances';
 import { CurrencyIcon } from '@/components/dashboard/CurrencyIcon';
 import { formatCryptoQuantity, type CryptoBalance, type CryptoBalanceAdjustment } from '@/lib/cryptoBalances';
 import { useCryptoValuation } from '@/hooks/useCryptoValuation';
@@ -13,16 +13,15 @@ import { cryptoValueInFiat } from '@/lib/cryptoValuation';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface BalanceCardProps {
-  displayCurrency?: string;
   cryptoBalances?: CryptoBalance[];
   cryptoBalanceAdjustments?: CryptoBalanceAdjustment[];
 }
 
-export const BalanceCard = ({ displayCurrency = 'EUR', cryptoBalances = [], cryptoBalanceAdjustments = [] }: BalanceCardProps) => {
+export const BalanceCard = ({ cryptoBalances = [], cryptoBalanceAdjustments = [] }: BalanceCardProps) => {
   const { language, t } = useLanguage();
   const p = useCryptoValuationContent();
   const valuation = useCryptoValuation(cryptoBalances);
-  const currencyForEstimate = normalizeBalanceCurrency(displayCurrency);
+  const currencyForEstimate = 'EUR';
 
   return (
     <Card className="h-full border-primary/20" data-primary-balances="crypto">

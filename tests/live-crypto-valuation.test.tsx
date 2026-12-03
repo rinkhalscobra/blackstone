@@ -25,10 +25,10 @@ beforeEach(() => {
 });
 afterEach(() => { clients.splice(0).forEach(queryClient => queryClient.clear()); focusManager.setFocused(undefined); onlineManager.setOnline(true); vi.useRealTimers(); });
 
-it('shows live crypto equivalents in the balance card and uses the selected display currency', async () => {
+it('shows live crypto equivalents in the balance card with EUR as the main currency', async () => {
   const queryClient = client();
   renderHook(() => null, () => <QueryClientProvider client={queryClient}><LanguageProvider><MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-    <BalanceCard cryptoBalances={[btc]} displayCurrency="EUR" />
+    <BalanceCard cryptoBalances={[btc]} />
   </MemoryRouter></LanguageProvider></QueryClientProvider>);
   await flush();
   expect(document.querySelector('[data-fiat-currency="EUR"] [data-fiat-value]')?.textContent).toBe('€1,500,000.00');

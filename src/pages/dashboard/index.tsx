@@ -72,7 +72,6 @@ const DashboardIndex = () => {
         <div className="space-y-5 xl:space-y-6">
           <div className="min-w-0">
             <BalanceCard
-              displayCurrency={profile?.preferred_currency || profile?.display_currency}
               cryptoBalances={cryptoBalances}
               cryptoBalanceAdjustments={cryptoBalanceAdjustments}
             />
