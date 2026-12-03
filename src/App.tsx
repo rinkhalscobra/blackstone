@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import RequireAuth from "@/components/RequireAuth";
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Cryptocurrencies = lazy(() => import("./pages/Cryptocurrencies"));
@@ -60,23 +61,25 @@ const App = () => (
             <Route path="/watchlist" element={<WatchlistNew />} />
             <Route path="/disclaimer" element={<Disclaimer />} />
             <Route path="/privacy" element={<Privacy />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/group-admin" element={<GroupAdmin />} />
-            <Route path="/supervisor" element={<Supervisor />} />
-            <Route path="/agent" element={<Agent />} />
-            <Route path="/customer/:customerId" element={<CustomerDetail />} />
-            
-            {/* Dashboard Routes */}
-            <Route element={<CustomerDataOutlet />}>
-              <Route path="/dashboard" element={<DashboardIndex />} />
-              <Route path="/dashboard/funds" element={<RecoveryFundsPage />} />
-              <Route path="/dashboard/wallet" element={<WalletPage />} />
-              <Route path="/dashboard/transactions" element={<TransactionsPage />} />
-              <Route path="/dashboard/case" element={<CasePage />} />
-              <Route path="/dashboard/deposit" element={<DepositPage />} />
-              <Route path="/dashboard/withdraw" element={<WithdrawPage />} />
-              <Route path="/dashboard/notifications" element={<NotificationsPage />} />
-              <Route path="/dashboard/messages" element={<MessagesPage />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/group-admin" element={<GroupAdmin />} />
+              <Route path="/supervisor" element={<Supervisor />} />
+              <Route path="/agent" element={<Agent />} />
+              <Route path="/customer/:customerId" element={<CustomerDetail />} />
+
+              {/* Dashboard Routes */}
+              <Route element={<CustomerDataOutlet />}>
+                <Route path="/dashboard" element={<DashboardIndex />} />
+                <Route path="/dashboard/funds" element={<RecoveryFundsPage />} />
+                <Route path="/dashboard/wallet" element={<WalletPage />} />
+                <Route path="/dashboard/transactions" element={<TransactionsPage />} />
+                <Route path="/dashboard/case" element={<CasePage />} />
+                <Route path="/dashboard/deposit" element={<DepositPage />} />
+                <Route path="/dashboard/withdraw" element={<WithdrawPage />} />
+                <Route path="/dashboard/notifications" element={<NotificationsPage />} />
+                <Route path="/dashboard/messages" element={<MessagesPage />} />
+              </Route>
             </Route>
             
             <Route path="/showcase" element={<Showcase />} />
